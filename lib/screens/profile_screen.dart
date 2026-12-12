@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:tktts_schedule/session_info.dart';
 
 class ProfileScreen extends StatefulWidget{
@@ -12,53 +13,73 @@ class ProfileScreen extends StatefulWidget{
 
 class _ProfileScreenState extends State<ProfileScreen> with WidgetsBindingObserver {
   final scaler = TextScaler.linear(1);
+  String version = '';
+
+  @override
+  void initState() {
+    super.initState();
+    getVersion();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.all(5),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              getButton(
-                'Очистить настройки приложения',
-                Icons.settings_backup_restore,
-                () async {
-                  if(await getPermission('Вы точно хотите безвозвратно удалить настройки приложения?')){
-                    await SessionInfo.instance.clearAppSettings();
-                  }
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 10,
+          children: [
+            getButton(
+              'Очистить настройки приложения',
+              Icons.settings_backup_restore,
+              () async {
+                if(await getPermission('Вы точно хотите безвозвратно удалить настройки приложения?')){
+                  await SessionInfo.instance.clearAppSettings();
                 }
-              ),
-              getButton(
-                'Очистить историю поиска',
-                Icons.delete_sweep_outlined,
-                () async {
-                  if(await getPermission('Вы точно хотите безвозвратно удалить историю поиска?')){
-                    await SessionInfo.instance.clearSearchHistory();
-                  }
+              }
+            ),
+            getButton(
+              'Очистить историю поиска',
+              Icons.delete_sweep_outlined,
+              () async {
+                if(await getPermission('Вы точно хотите безвозвратно удалить историю поиска?')){
+                  await SessionInfo.instance.clearSearchHistory();
                 }
+              }
+            ),
+            getButton(
+              'Очистить пользовательские настройки',
+              Icons.cleaning_services_outlined,
+              () async {
+                if(await getPermission('Вы точно хотите безвозвратно удалить пользовательские настройки?')){
+                  await SessionInfo.instance.clearUserInfo();
+                }
+              },
+              color: Colors.white,
+              backgroundColor: Colors.red,
+              highlightColor: Colors.redAccent
+            ),
+            Text(
+              'Версия: $version',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.blueGrey
               ),
-              getButton(
-                'Очистить пользовательские настройки',
-                Icons.cleaning_services_outlined,
-                () async {
-                  if(await getPermission('Вы точно хотите безвозвратно удалить пользовательские настройки?')){
-                    await SessionInfo.instance.clearUserInfo();
-                  }
-                },
-                color: Colors.white,
-                backgroundColor: Colors.red,
-                highlightColor: Colors.redAccent
-              ),
-            ],
-          ),
-        )
+            ),
+          ],
+        ),
       ),
     );
+  }
+
+  void getVersion() {
+    PackageInfo.fromPlatform().then((info) {
+      setState(() {
+        version = info.version;
+      });
+    });
   }
 
   Future<bool> getPermission(String text) async {

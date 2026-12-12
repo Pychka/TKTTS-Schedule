@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:tktts_schedule/get_size.dart';
 import 'package:tktts_schedule/screens/additional/lesson_card.dart';
 import 'package:tktts_schedule/screens/additional/share_button.dart';
 import 'package:tktts_schedule/session_info.dart';
@@ -11,8 +12,8 @@ class DayCard extends StatelessWidget {
   final DateTime date;
   final List<LessonsModel> lessons;
   final double cardWidth;
+  final double maxWidth;
   final TextScaler scaler;
-  final double lessonWidth;
   final bool showAdditionalInfo;
   final Widget Function(LessonsModel, bool) footerBuilder;
 
@@ -21,8 +22,8 @@ class DayCard extends StatelessWidget {
     required this.date,
     required this.lessons,
     required this.cardWidth,
+    required this.maxWidth,
     required this.scaler,
-    required this.lessonWidth,
     required this.footerBuilder,
     this.showAdditionalInfo = true
   });
@@ -96,8 +97,19 @@ class DayCard extends StatelessWidget {
               ),
             Builder(
               builder: (context) {
-                final rawCols = cardWidth ~/ lessonWidth;
-                final maxColumns = rawCols < 1 ? 1 : rawCols;
+const double minSpacing = 10.0; // минимальный зазор между карточками
+final double minLessonWidth = getSize(maxWidth, cardWidth, screenSpace: 0, space: 22.0);
+
+// 1. Считаем, сколько колонок влезет с учётом минимального отступа
+// Формула: (общая_ширина + один_отступ) ~/ (ширина_карточки + один_отступ)
+final int rawCols = (cardWidth + minSpacing) ~/ (minLessonWidth + minSpacing);
+final int maxColumns = rawCols < 1 ? 1 : rawCols;
+
+// 2. Дальше два варианта поведения:
+
+// ВАРИАНТ А: Карточки растягиваются, заполняя всю ширину, а отступ остаётся фиксированным (minSpacing)
+final double actualLessonWidth = (cardWidth - minSpacing * (maxColumns - 1)) / maxColumns;
+final double actualSpacing = maxColumns > 1 ? minSpacing : 0.0;
                 final rows = lessons.slices(maxColumns).toList();
                 final maxRows = rows.length;
                 const rad = 20.0;
@@ -107,13 +119,10 @@ class DayCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: rows.mapIndexed((rowIndex, rowLessons) {
                     final row = rowIndex + 1;
-                    final double colSpacing = maxColumns > 1 
-                      ? ((cardWidth - maxColumns * lessonWidth) / (maxColumns - 1)).clamp(0.0, double.infinity) 
-                      : 0.0;
                     return IntrinsicHeight(
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: colSpacing,
+                        spacing: actualSpacing,
                         children: [
                           ...rowLessons.mapIndexed((colIndex, lesson) {
                             final column = colIndex + 1;
@@ -128,7 +137,7 @@ class DayCard extends StatelessWidget {
                             final card = LessonCard(
                               lesson: lesson,
                               isCurrent: isCurrent,
-                              width: isLastInIncompleteRow ? double.infinity : lessonWidth,
+                              width: isLastInIncompleteRow ? double.infinity : actualLessonWidth,
                               scaler: scaler,
                               footer: footerBuilder(lesson, isCurrent),
                               showAdditionalInfo: showAdditionalInfo,

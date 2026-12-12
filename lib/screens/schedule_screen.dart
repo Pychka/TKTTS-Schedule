@@ -58,8 +58,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObse
 
   @override
   Widget build(BuildContext context) {
-    final cardWidth = 300.0;
     final scaler = TextScaler.linear(1);
+    final cardWidth = 300.0;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10),
       child: LayoutBuilder(
@@ -91,7 +91,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObse
                           if(value.object.groupedLessons.isEmpty){
                             return _buildEmptyState(value.receiptType);
                           }
-                          final topPadding = scaler.scale(90.0 + (value.receiptType == ReceiptType.db ? 34.0 : 0.0) + (showType == ShowType.singleDay ? 50.0 : 0.0));
+                          final topPadding = 90.0 + (value.receiptType == ReceiptType.db ? 34.0 : 0.0) + (showType == ShowType.singleDay ? 50.0 : 0.0);
                           return RefreshIndicator(
                             edgeOffset: topPadding,
                             displacement: 20.0,

@@ -32,19 +32,18 @@ class ModelCard extends StatelessWidget {
     double currentSize;
     
     return Wrap(
-      spacing: scaler.scale(26.0),
-      runSpacing: scaler.scale(22.0),
+      spacing: 26.0,
+      runSpacing: 22.0,
       alignment: WrapAlignment.center,
       children: List.generate(dates.length, (index) {
-        currentSize = showType == ShowType.singleDay || showType == ShowType.today ? maxWidth : getSize(cardWidth * 2 + 24, max: cardWidth * 3 + 48, maxWidth, space: 24.0);
-        final lessonWidth = getSize(cardWidth, currentSize, screenSpace: 0, space: 15.0);
+        currentSize = showType == ShowType.singleDay || showType == ShowType.today ? maxWidth : getSize(cardWidth, max: cardWidth * 3 + 44, maxWidth, space: 26);
         
         return DayCard(
           date: dates[index],
           lessons: lessons[index],
           cardWidth: currentSize,
+          maxWidth: cardWidth,
           scaler: scaler,
-          lessonWidth: lessonWidth,
           showAdditionalInfo: showShare,
           footerBuilder: (lesson, isCurrent) => 
             model.getFooter(lesson, isCurrent),

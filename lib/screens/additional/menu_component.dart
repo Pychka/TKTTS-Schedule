@@ -198,11 +198,11 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
                           _scrollController.jumpTo(targetOffset);
                         }
                       },
-                      child: Row(
+                      child: Column(
                         mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          if (isTrashOnLeft) buildTrashBox(true),
+                          buildTrashBox(false),
                           Flexible(
                             child: SingleChildScrollView(
                             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
@@ -321,80 +321,38 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
                                                 final isCustom = index >= 3;
 
 
-                                                Widget buttonContent = AnimatedContainer(
-                                                  duration: const Duration(milliseconds: 400),
-                                                  curve: Curves.easeInOut,
-                                                  height: textScaler.scale(48),
-                                                  alignment: Alignment.center,
-                                                  width: itemWidth,
-                                                  padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                                  decoration: BoxDecoration(
-                                                    border: Border.all(
-                                                      width: canAccept ? 2 : 0,
-                                                      color: canAccept
-                                                          ? Colors.transparent 
-                                                          : isRejected && _draggingIndex == null
-                                                              ? Colors.redAccent
-                                                              : Colors.transparent,
-                                                    ),
-                                                    color:const Color(0x00fafcff),
-                                                    borderRadius: _buttonBorderRadius,
-                                                  ),
-                                                  child: Column(
-                                                    mainAxisAlignment: MainAxisAlignment.center,
-                                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                                    children: [
-                                                      Icon(
-                                                        isSelected ? item.activeIcon : item.baseIcon,
-                                                        color: isSelected
-                                                            ? const Color(0xFFFFFFFF)
-                                                            : const Color(0xFF576780),
-                                                        size: textScaler.scale(isSelected ? 25 : 22),
-                                                        shadows: [
-                                                          if(isSelected)
-                                                            Shadow(
-                                                              offset: Offset(0, 1.5),
-                                                              blurRadius: 1.5,
-                                                              color: const Color(0xDC126CC0),
-                                                            ),
-                                                        ],
-                                                        semanticLabel: item.tooltip
-                                                      ),
-                                                      if(text != null)
-                                                        Text(
-                                                          text,
-                                                          textAlign: TextAlign.center,
-                                                          maxLines: 1,
-                                                          textScaler: textScaler,
-                                                          overflow: TextOverflow.ellipsis,
-                                                          style: TextStyle(
-                                                            height: 1.0,
-                                                            color: isSelected
-                                                                ? const Color(0xFFFFFFFF)
-                                                                : const Color(0xFF576780),
-                                                            fontSize: isSelected ? 11 : 10,
-                                                            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                                                          ),
-                                                        ),  
-                                                    ],
-                                                  )
+                                                Widget buttonContent = getButtonContext(
+                                                  canAccept,
+                                                  isRejected,
+                                                  isSelected,
+                                                  text,
+                                                  item
                                                 );
 
 
                                                 if (isCustom) {
+                                                  final itemCard = getButtonContext(
+                                                    canAccept,
+                                                    isRejected,
+                                                    true,
+                                                    text,
+                                                    item,
+                                                    index: index
+                                                  );
                                                   return LongPressDraggable<int>(
                                                     data: index,
-                                                    feedback: Material(
-                                                      color: Colors.transparent,
+                                                    feedback: Card(
+                                                      shape: RoundedRectangleBorder(borderRadius: _buttonBorderRadius),
+                                                      color: Color(0xD22E9AFF),
                                                       child: Opacity(
                                                         opacity: 0.8,
-                                                        child: SizedBox(width: itemWidth, child: buttonContent),
+                                                        child: SizedBox(
+                                                          width: itemWidth,
+                                                          child: itemCard
+                                                        ),
                                                       ),
                                                     ),
-                                                    childWhenDragging: Opacity(
-                                                      opacity: 0.3,
-                                                      child: buttonContent,
-                                                    ),
+                                                    childWhenDragging: itemCard,
                                                     onDragStarted: () {
                                                       setState(() {
                                                         _draggingIndex = index;
@@ -462,8 +420,6 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
                             )
                         ),
                           ),
-                          
-                          if (!isTrashOnLeft) buildTrashBox(false),
                         ],
                       )
                     )
@@ -477,70 +433,124 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
     );
   }
 
+  Widget getButtonContext(bool canAccept, bool isRejected, bool isSelected, String? text, NavItem item, { int index = -1 }){
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeInOut,
+      height: textScaler.scale(48),
+      alignment: Alignment.center,
+      width: itemWidth,
+      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+      decoration: BoxDecoration(
+        border: Border.all(
+          width: canAccept ? 2 : 0,
+          color: canAccept
+              ? Colors.transparent 
+              : isRejected && _draggingIndex == null
+                  ? Colors.redAccent
+                  : Colors.transparent,
+        ),
+        color: _draggingIndex == null ? Colors.transparent : _draggingIndex == index ? Color(0xB3FFFFFF) : Color(0xFFFFFFFF),
+        borderRadius: _buttonBorderRadius,
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Icon(
+            isSelected ? item.activeIcon : item.baseIcon,
+            color: isSelected && _draggingIndex == null
+                ? const Color(0xFFFFFFFF)
+                : const Color(0xFF576780),
+            size: textScaler.scale(isSelected ? 25 : 22),
+            shadows: [
+              if(isSelected && _draggingIndex == null)
+                Shadow(
+                  offset: Offset(0, 1.5),
+                  blurRadius: 1.5,
+                  color: const Color(0xDC126CC0),
+                ),
+            ],
+            semanticLabel: item.tooltip
+          ),
+          if(text != null)
+            Text(
+              text,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              textScaler: textScaler,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                height: 1.0,
+                color: isSelected && _draggingIndex == null
+                    ? const Color(0xFFFFFFFF)
+                    : const Color(0xFF576780),
+                fontSize: isSelected ? 11 : 10,
+                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+              ),
+            ),  
+        ],
+      )
+    );
+  }
+
   Widget buildTrashBox(bool isTrashOnLeft) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOutCubic,
       clipBehavior: Clip.hardEdge,
       decoration: const BoxDecoration(),
-      width: _draggingIndex != null ? 63.0 : 0.0,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        physics: const NeverScrollableScrollPhysics(),
-        child: _draggingIndex != null
-            ? DragTarget<int>(
-            onWillAcceptWithDetails: (details) => true,
-            onAcceptWithDetails: (details) async {
-              final index = details.data;
-              final removedItem = items[index]; 
+      child: _draggingIndex != null
+          ? DragTarget<int>(
+          onWillAcceptWithDetails: (details) => true,
+          onAcceptWithDetails: (details) async {
+            final index = details.data;
+            final removedItem = items[index]; 
 
-              setState(() {
-                items.removeAt(index);
-                if (_selectedIndex == index) {
-                  _selectedIndex = 0;
-                  widget.onTap(0);
-                } else if (_selectedIndex > index) {
-                  _selectedIndex--;
-                }
-                _draggingIndex = null;
-              });
+            setState(() {
+              items.removeAt(index);
+              if (_selectedIndex == index) {
+                _selectedIndex = 0;
+                widget.onTap(0);
+              } else if (_selectedIndex > index) {
+                _selectedIndex--;
+              }
+              _draggingIndex = null;
+            });
 
-              await SessionInfo.instance.appSettings.removeNavItem(removedItem);
-              SessionInfo.instance.notifyListeners();
-            },
-            builder: (context, candidateData, rejectedData) {
-              final isHovering = candidateData.isNotEmpty;
-              final divider = SizedBox(
-                height: textScaler.scale(48),
-                child: const VerticalDivider(
-                  color: Colors.white,
-                  thickness: 1,
-                  width: 8,
-                ),
-              );
-              final trash = Container(
-                width: 48,
-                height: textScaler.scale(48),
-                margin: isTrashOnLeft ? const EdgeInsets.only(left: 4) : const EdgeInsets.only(right: 4),
-                decoration: BoxDecoration(
-                  color: isHovering ? Colors.redAccent : const Color(0xCCFF0000),
-                  borderRadius: _buttonBorderRadius,
-                ),
-                child: const Icon(
-                  Icons.delete_outline_rounded,
-                  color: Colors.white,
-                  semanticLabel: 'Удалить вкладку',
-                ),
-              );
-              return Row(
-                spacing: 3,
+            await SessionInfo.instance.appSettings.removeNavItem(removedItem);
+            SessionInfo.instance.notifyListeners();
+          },
+          builder: (context, candidateData, rejectedData) {
+            final isHovering = candidateData.isNotEmpty;
+            final divider = const Divider(
+              color: Colors.white,
+              thickness: 1,
+              height: 1.5,
+            );
+            final trash = Container(
+              width: 48,
+              height: textScaler.scale(48),
+              margin: EdgeInsets.only(right: 4, top: 4),
+              decoration: BoxDecoration(
+                color: isHovering ? Colors.redAccent : const Color(0xCCFF0000),
+                borderRadius: _buttonBorderRadius,
+              ),
+              child: const Icon(
+                Icons.delete_outline_rounded,
+                color: Colors.white,
+                semanticLabel: 'Удалить вкладку',
+              ),
+            );
+            return Column(
+                spacing: 5,
                 mainAxisSize: MainAxisSize.min,
-                children: isTrashOnLeft ? [trash, divider] : [divider, trash],
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [trash, divider],
               );
-            },
-          )
-        : const SizedBox.shrink(),
-      ),
+          },
+        )
+      : const SizedBox.shrink(),
     );
   }
 
