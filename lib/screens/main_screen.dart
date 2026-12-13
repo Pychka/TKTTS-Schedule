@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:tktts_schedule/models/data_base.dart';
 import 'package:tktts_schedule/nav_item.dart';
@@ -18,6 +20,7 @@ import 'package:tktts_schedule/services/auto_update_app/update_service.dart';
 import 'package:tktts_schedule/services/notifications/android_notification_service.dart';
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/storage_service.dart';
+import 'package:tktts_schedule/ui_models/changed_lesson.dart';
 import 'package:tktts_schedule/ui_models/model_type.dart';
 import 'package:tktts_schedule/ui_models/road_map.dart';
 import 'package:tktts_schedule/ui_models/settings_group.dart';
@@ -107,15 +110,46 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       final data = jsonDecode(payload) as Map<String, dynamic>;
       final id = data['id'] as int;
       final typeName = data['type'] as String;
+      final name = data['name'] as String;
       final dateStr = data['date'] as String?;
+      final removed = (data['removed'] as List<dynamic>? ?? [])
+        .map((e) => ChangedLesson.fromJson(e as Map<String, dynamic>))
+        .toList();
+      final added = (data['added'] as List<dynamic>? ?? [])
+        .map((e) => ChangedLesson.fromJson(e as Map<String, dynamic>))
+        .toList();
 
       final type = ModelType.values.firstWhere((e) => e.name == typeName);
       final date = dateStr != null ? DateTime.parse(dateStr) : null;
 
-      if (mounted && _currentIndex != 0) {
-        setState(() {
-          _currentIndex = 0;
-        });
+      if (mounted) {
+        if(_currentIndex != 0){
+          setState(() {
+            _currentIndex = 0;
+          });
+        }
+        showDialog(
+          context: context,
+          builder: (context) => AlertDialog(
+            scrollable: true,
+            title: Text('Изменения в расписании $name'),
+            content: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [                    
+                  ..._buildGroupedSection(context, 'Удалено:', removed),
+                  if (removed.isNotEmpty && added.isNotEmpty)
+                    const Divider(height: 20, color: Colors.blueGrey,),
+                  ..._buildGroupedSection(context, 'Добавлено:', added),
+                ],
+              ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Закрыть'),
+              ),
+            ],
+          ),
+        );
       }
 
       await SessionInfo.instance.scheduleService.changeModel(
@@ -129,6 +163,88 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     } catch (e) {
       debugPrint('Ошибка обработки payload уведомления: $e');
     }
+  }
+
+  List<Widget> _buildGroupedSection(
+    BuildContext context,
+    String title,
+    List<ChangedLesson> lessons,
+  ) {
+    if (lessons.isEmpty) return [];
+
+    final sorted = [...lessons]..sort((a, b) {
+        final dateCmp = DateUtils.dateOnly(a.date).compareTo(DateUtils.dateOnly(b.date));
+        return dateCmp != 0 ? dateCmp : a.start.compareTo(b.start);
+      });
+
+    final grouped = groupBy(sorted, (lesson) => DateUtils.dateOnly(lesson.date));
+
+    return [
+      Text(
+        title,
+        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+      ),
+      const SizedBox(height: 8),
+      ...grouped.entries.map((entry) {
+        final date = entry.key;
+        final dayLessons = entry.value;
+
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  DateFormat('dd.MM (EEEE)').format(date),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ),
+              ...dayLessons.map(
+                (lesson) => Padding(
+                  padding: const EdgeInsets.only(left: 8, bottom: 8),
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: '${lesson.start}–${lesson.end} ',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        TextSpan(
+                          text: '${lesson.name}\n',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            height: 1.35,
+                          ),
+                        ),
+                        if (lesson.additionalData.isNotEmpty)
+                          TextSpan(
+                            text: lesson.additionalData,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8),
+                              height: 1.3,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      }),
+    ];
   }
 
   @override

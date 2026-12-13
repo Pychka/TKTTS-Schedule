@@ -1,6 +1,7 @@
 import 'dart:convert';
-
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:tktts_schedule/ui_models/changed_lesson.dart';
+import 'package:tktts_schedule/ui_models/lessons_model.dart';
 import 'package:tktts_schedule/ui_models/model_type.dart';
 
 class AndroidNotificationService {
@@ -56,8 +57,10 @@ class AndroidNotificationService {
     required int id,
     required String title,
     required String body,
+    required String name,
     required int targetId,
     required ModelType targetType,
+    required (List<LessonsModel> removed, List<LessonsModel> added) changes,
     DateTime? targetDate,   
   }) async {
     await init();
@@ -74,6 +77,27 @@ class AndroidNotificationService {
     final payload = jsonEncode({
       'id': targetId,
       'type': targetType.name,
+      'name': name,
+      'removed': changes.$1.map(
+        (el) => ChangedLesson(
+          name: el.couple.subject,
+          start: el.call.timeStart,
+          end: el.call.timeEnd,
+          date: el.couple.date,
+          additionalData: _getAdditionalData(el, targetType),
+          type: targetType
+        )
+      ).toList(),
+      'added': changes.$2.map(
+        (el) => ChangedLesson(
+          name: el.couple.subject,
+          start: el.call.timeStart,
+          end: el.call.timeEnd,
+          date: el.couple.date,
+          additionalData: _getAdditionalData(el, targetType),
+          type: targetType
+        )
+      ).toList(),
       if (targetDate != null) 'date': targetDate.toIso8601String(),
     });
 
@@ -87,5 +111,17 @@ class AndroidNotificationService {
         windows: windowsDetails,
       ),
     );
+  }
+
+  static String _getAdditionalData(LessonsModel lesson, ModelType type) {
+    return lesson.subgroups.map((subgroup) {
+      final parts = <String>[
+        if (lesson.subgroups.length > 1) '${subgroup.number} п/г',
+        if (type != ModelType.teacher) 'преп.: ${subgroup.teacher.name}',
+        if (type != ModelType.group) 'гр.: ${subgroup.group.name}',
+        if (type != ModelType.auditory) 'ауд.: ${subgroup.auditorie.name}',
+      ];
+      return parts.join(', ');
+    }).join('\n');
   }
 }

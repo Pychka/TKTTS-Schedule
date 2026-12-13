@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:tktts_schedule/models/data_base.dart';
 import 'package:tktts_schedule/services/auditory_service.dart';
 import 'package:tktts_schedule/services/calls_service.dart';
@@ -15,7 +14,6 @@ import 'package:tktts_schedule/storage_service.dart';
 import 'package:tktts_schedule/ui_models/auditory_model.dart';
 import 'package:tktts_schedule/ui_models/base_model.dart';
 import 'package:tktts_schedule/ui_models/group_model.dart';
-import 'package:tktts_schedule/ui_models/lessons_model.dart';
 import 'package:tktts_schedule/ui_models/model_type.dart';
 import 'package:tktts_schedule/ui_models/receipt_type.dart';
 import 'package:tktts_schedule/ui_models/road_map.dart';
@@ -233,37 +231,15 @@ class ScheduleService {
     for (final id in ids) {
       final model = await service.get(id: id);
       if (model.receiptType == ReceiptType.api) {
-        if(model.changes.$1.length < 10 && model.changes.$2.length < 10){
-          for(LessonsModel lesson in model.changes.$1){
-            await AndroidNotificationService.showScheduleChanged(
-              id: lesson.couple.id,
-              title: 'Отменили ${DateFormat('dd.MM').format(lesson.couple.date)} ${lesson.call.timeStart} - ${lesson.call.timeEnd} $prefix ${model.object.scheduleObject.name}',
-              body: lesson.couple.subject,
-              targetId: model.object.scheduleObject.id,
-              targetType: model.object.modelType,
-              targetDate: lesson.couple.date
-            );
-          }
-          for(LessonsModel lesson in model.changes.$2){
-            await AndroidNotificationService.showScheduleChanged(
-              id: lesson.couple.id,
-              title: 'Добавили ${DateFormat('dd.MM').format(lesson.couple.date)} ${lesson.call.timeStart} - ${lesson.call.timeEnd} $prefix ${model.object.scheduleObject.name}',
-              body: lesson.couple.subject,
-              targetId: model.object.scheduleObject.id,
-              targetType: model.object.modelType,
-              targetDate: lesson.couple.date
-            );
-          }
-        }
-        else{
-          await AndroidNotificationService.showScheduleChanged(
-            id: model.object.scheduleObject.id + 10_000 * k,
-            title: 'Обновление в расписании $prefix ${model.object.scheduleObject.name}',
-            body: 'Удалено: ${model.changes.$1.length}\nДобавлено: ${model.changes.$2.length}',
-              targetId: model.object.scheduleObject.id,
-              targetType: model.object.modelType
-          );
-        }
+        await AndroidNotificationService.showScheduleChanged(
+          id: model.object.scheduleObject.id + 10_000 * k,
+          title: 'Обновление в расписании $prefix ${model.object.scheduleObject.name}',
+          body: 'Удалено: ${model.changes.$1.length}\nДобавлено: ${model.changes.$2.length}',
+          targetId: model.object.scheduleObject.id,
+          targetType: model.object.modelType,
+          name: model.object.scheduleObject.name,
+          changes: model.changes
+        );
       }
     }
   }
