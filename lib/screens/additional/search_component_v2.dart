@@ -47,10 +47,12 @@ class SearchComponentV2State extends State<SearchComponentV2> {
   }
 
   void _onModelChanged() {
-    final newModel = SessionInfo.instance.scheduleService.currentModelNotifier.value;
-    setState(() {
-      _searchController.text = newModel?.object.scheduleObject.name ?? '';
-    });
+    final newName = SessionInfo.instance.scheduleService.currentModelNotifier.value?.object.scheduleObject.name ?? '';
+    if (query != newName) {
+      _searchController.text = newName;
+      query = newName;
+      search();
+    }
   }
 
   void _onFocusChange() {
@@ -62,17 +64,11 @@ class SearchComponentV2State extends State<SearchComponentV2> {
 
   void _onExternalSelection() {
     final selected = SessionInfo.instance.scheduleService.selectedObjectNotifier.value;
-     if (selected != null && _searchController.text != selected.name) {
-      setState(() {
-        _searchController.text = selected.name;
-        query = selected.name;
-      });
-      search();
-    } else if (selected == null && _searchController.text.isNotEmpty) {
-      setState(() {
-        _searchController.clear();
-        query = "";
-      });
+    final newName = selected?.name ?? "";
+
+    if (query != newName || _searchController.text != newName) {
+      _searchController.text = newName;
+      query = newName;
       search();
     }
   }

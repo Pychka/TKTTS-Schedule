@@ -11,8 +11,6 @@ class AndroidBackgroundSyncHelper {
     if (kIsWeb || !Platform.isAndroid) return;
     final validMinutes = minutes.clamp(15, 120);
 
-    await NativeWorkManager.cancel(taskId: _taskId);
-
     await NativeWorkManager.enqueue(
       taskId: _taskId,
       trigger: TaskTrigger.periodic(Duration(minutes: validMinutes)),

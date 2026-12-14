@@ -82,7 +82,7 @@ class ScheduleService {
 
 
   Future uploadSchedule({ScheduleObject? object}) async {
-    final target = object ?? currentModel?.object.scheduleObject;
+    final target = object ?? selectedObject ?? currentModel?.object.scheduleObject;
     if (target == null) return;
 
     if (target is Group) {
@@ -131,15 +131,15 @@ class ScheduleService {
     await onChangeModel!(obj, () async {
       if(obj == null) return;
       final model = await getService<T>().get(id: id);
+      model.object.scheduleObject = obj;
       if(changeSelection){
-        model.object.scheduleObject = obj;
         SessionInfo.instance.userInfo.changeSelection(obj);
       }
       currentModel = model;
     });
   }
 
-  Future changeModel(RoadMap? roadMap) async {
+  Future changeModel(RoadMap? roadMap, { bool changeSelection = false }) async {
     if(roadMap == null){
       currentModel = null;
       if(onChangeModel != null){
@@ -152,13 +152,13 @@ class ScheduleService {
 
     switch(roadMap.type){
       case ModelType.auditory:
-        await changeModelToAuditory(id: roadMap.id, changeSelection: false);
+        await changeModelToAuditory(id: roadMap.id, changeSelection: changeSelection);
       break;
       case ModelType.teacher:
-        await changeModelToTeacher(id: roadMap.id, changeSelection: false);
+        await changeModelToTeacher(id: roadMap.id, changeSelection: changeSelection);
       break;
       case ModelType.group:
-        await changeModelToGroup(id: roadMap.id, changeSelection: false);
+        await changeModelToGroup(id: roadMap.id, changeSelection: changeSelection);
       break;
     }
   }
@@ -230,7 +230,7 @@ class ScheduleService {
   Future<void> _updateByIds(Iterable<int> ids, ScheduleObjectService service, String prefix, int k) async {
     for (final id in ids) {
       final model = await service.get(id: id);
-      if (model.receiptType == ReceiptType.api) {
+      if (model.receiptType == ReceiptType.api && (model.changes.$1.isNotEmpty || model.changes.$2.isNotEmpty)) {
         await AndroidNotificationService.showScheduleChanged(
           id: model.object.scheduleObject.id + 10_000 * k,
           title: 'Обновление в расписании $prefix ${model.object.scheduleObject.name}',

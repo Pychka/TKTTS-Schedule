@@ -21,7 +21,7 @@ Future<Result<Release>> hasUpdate(String version) async {
     final json = GitHubRelease.fromJson(
       jsonDecode(response.body) as Map<String, dynamic>,
     );
-    if (isActualOrHighest(version, json.tagName.substring(1))) return Result(success: false);
+    if (json.tagName.length < 2 || isActualOrHighest(version, json.tagName.substring(1))) return Result(success: false);
 
     final file = json.assets.cast<Asset?>().firstWhere(
           (a) => a?.contentType == (Platform.isAndroid ? 'application/vnd.android.package-archive' : Platform.isWindows ? 'application/x-compressed' : null),

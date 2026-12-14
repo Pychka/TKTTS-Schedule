@@ -178,8 +178,6 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   itemWidth = getSize(50, constraints.maxWidth, space: widget.spacing);
-                  final isTrashOnLeft = SessionInfo.instance.appSettings.bottomNavContentAligmentNotifier.value == MainAxisAlignment.end;
-
                   return AnimatedSize(
                     duration: const Duration(milliseconds: 250),
                     curve: Curves.easeInOut,

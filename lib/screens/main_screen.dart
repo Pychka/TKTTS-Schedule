@@ -316,7 +316,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                       });
                     }
                     else{
-                      SessionInfo.instance.scheduleService.changeModel(obj.obj!);
+                      SessionInfo.instance.scheduleService.changeModel(obj.obj!, changeSelection: true);
                       setState(() {
                         _currentIndex = 0;
                         _selectedNavIndex = index;
