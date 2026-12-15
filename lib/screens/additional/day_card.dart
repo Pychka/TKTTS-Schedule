@@ -97,19 +97,14 @@ class DayCard extends StatelessWidget {
               ),
             Builder(
               builder: (context) {
-const double minSpacing = 10.0; // минимальный зазор между карточками
-final double minLessonWidth = getSize(maxWidth, cardWidth, screenSpace: 0, space: 22.0);
+                const double minSpacing = 10.0;
+                final double minLessonWidth = getSize(maxWidth, cardWidth, screenSpace: 0, space: 22.0);
 
-// 1. Считаем, сколько колонок влезет с учётом минимального отступа
-// Формула: (общая_ширина + один_отступ) ~/ (ширина_карточки + один_отступ)
-final int rawCols = (cardWidth + minSpacing) ~/ (minLessonWidth + minSpacing);
-final int maxColumns = rawCols < 1 ? 1 : rawCols;
+                final int rawCols = (cardWidth + minSpacing) ~/ (minLessonWidth + minSpacing);
+                final int maxColumns = rawCols < 1 ? 1 : rawCols;
 
-// 2. Дальше два варианта поведения:
-
-// ВАРИАНТ А: Карточки растягиваются, заполняя всю ширину, а отступ остаётся фиксированным (minSpacing)
-final double actualLessonWidth = (cardWidth - minSpacing * (maxColumns - 1)) / maxColumns;
-final double actualSpacing = maxColumns > 1 ? minSpacing : 0.0;
+                final double actualLessonWidth = (cardWidth - minSpacing * (maxColumns - 1)) / maxColumns;
+                final double actualSpacing = maxColumns > 1 ? minSpacing : 0.0;
                 final rows = lessons.slices(maxColumns).toList();
                 final maxRows = rows.length;
                 const rad = 20.0;

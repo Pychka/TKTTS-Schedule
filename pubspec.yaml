@@ -1,7 +1,7 @@
 name: tktts_schedule
 description: "A cross-platform app for TKTTS schedule"
 publish_to: 'none'
-version: 0.9.3+1
+version: 0.9.4+1
 
 environment:
   sdk: ^3.13.4
@@ -31,6 +31,8 @@ dependencies:
   open_filex: ^4.7.0
   package_info_plus: ^10.2.2
   material_symbols_icons: ^4.2960.0
+  flutter_markdown_plus: ^1.1.0
+  url_launcher: ^6.3.3
 
 flutter_launcher_icons:
   android: "launcher_icon"
@@ -59,10 +61,10 @@ flutter:
 
 package_rename_config:
   android:
-    app_name: "Tktts Schedule"
+    app_name: "ТКТТС Расписание"
   ios:
-    app_name: "Tktts Schedule"
+    app_name: "ТКТТС Расписание"
   web:
-    app_name: "Tktts Schedule"
+    app_name: "ТКТТС Расписание"
   windows:
-    app_name: "Tktts Schedule"
+    app_name: "ТКТТС Расписание"

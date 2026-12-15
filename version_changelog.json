@@ -1,0 +1,122 @@
+[
+  {
+    "version": "0.9.4",
+    "date": "2026-12-15",
+    "changes": {
+      "ru": "## Что нового в v0.9.4\r\n\r\n### Умные уведомления\r\nОбъединил кучу пушей при обновлении расписания в одно уведомление с количеством добавленных и убранных пар.\r\nПри нажатии на пуш открывается само расписание и окно со списком изменений.\r\n\r\n### Мелкие улучшения и фиксы:\r\n- добавил показ списка изменений при обнаружении новой версии приложения;\r\n- заменил добавление на нижнюю панель через drag&drop на контекстное меню (закрепить/открепить);\r\n- окно результатов поиска теперь закрывается системной кнопкой «Назад»;\r\n- название выбранной группы/преподавателя/аудитории больше не пропадает, если на сервере нет расписания;\r\n- убрал пустые уведомления, когда в расписании 0 изменений;\r\n- пофиксил сброс фоновой задачи на Android при запуске и баг с пустым тегом обновления;\r\n- поправил расположение иконки «Избранное».\r\n\r\n**Полный список изменений**: https://github.com/Pychka/TKTTS_Schedule/compare/v0.9.3...v0.9.4",
+      "en": "## What's New in v0.9.4\r\n\r\n### Smart notifications\r\nCombined multiple update pushes into a single notification with added/removed lessons count.\r\nTapping the push opens the updated schedule with a changelog message.\r\n\r\n### Minor Improvements & Fixes:\r\n- show release changelog when a new app update is found;\r\n- replace drag&drop adding to taskbar with a context menu (pin/unpin);\r\n- close search results window using the system \"Back\" button;\r\n- show selected schedule object name even when no schedule is available on the server;\r\n- stop sending notifications when 0 changes occurred;\r\n- fix Android background task reset on app startup and empty release tag bug;\r\n- adjust favorite icon position.\r\n\r\n**Full Changelog**: https://github.com/Pychka/TKTTS_Schedule/compare/v0.9.3...v0.9.4"
+    }
+  },
+  {
+    "version": "0.9.3",
+    "date": "2026-12-12",
+    "changes": {
+      "ru": "## Что нового в v0.9.3\r\n\r\n### Автообновление на Windows\r\nДобавил автоматическую проверку обновлений и скачивание `.rar` архива для Windows.\r\nТакже поправил сравнение версий, чтобы проверялись все числа, а не просто неравенство строк.\r\n\r\n### Мелкие улучшения и фиксы:\r\n- сделал удаление закрепленных моделей с нижней панели удобнее;\r\n- убрал пустые отступы по бокам на экране расписания;\r\n- пофиксил ошибку проверки обновлений до загрузки сети;\r\n- обновил README: добавил полный список возможностей и инструкции по установке.\r\n**Полный список изменений**: https://github.com/Pychka/TKTTS_Schedule/compare/v0.9.2...v0.9.3",
+      "en": "## What's New in v0.9.3\r\n\r\n### Windows auto-update\r\nAdded automatic update checks and `.rar` archive downloading for Windows.\r\nAlso fixed version comparison to check all numbers instead of simple inequality.\r\n\r\n### Minor Improvements & Fixes:\r\n- made removing pinned schedules from the taskbar easier;\r\n- removed empty side gaps on the schedule screen;\r\n- fixed update checks failing before the network finishes loading;\r\n- updated README with all features and setup steps.\r\n\r\n**Full Changelog**: https://github.com/Pychka/TKTTS_Schedule/compare/v0.9.2...v0.9.3"
+    }
+  },
+  {
+    "version": "0.9.2",
+    "date": "2026-12-08",
+    "changes": {
+      "ru": "",
+      "en": ""
+    }
+  },
+  {
+    "version": "0.9.0",
+    "date": "2026-12-04",
+    "changes": {
+      "ru": "",
+      "en": ""
+    }
+  },
+  {
+    "version": "0.8.6",
+    "date": "2026-12-02",
+    "changes": {
+      "ru": "",
+      "en": ""
+    }
+  },
+  {
+    "version": "0.8.4",
+    "date": "2026-12-01",
+    "changes": {
+      "ru": "",
+      "en": ""
+    }
+  },
+  {
+    "version": "0.8.2",
+    "date": "2026-11-22",
+    "changes": {
+      "ru": "",
+      "en": ""
+    }
+  },
+  {
+    "version": "0.8.1",
+    "date": "2026-11-21",
+    "changes": {
+      "ru": "",
+      "en": ""
+    }
+  },
+  {
+    "version": "0.8.0",
+    "date": "2026-11-21",
+    "changes": {
+      "ru": "",
+      "en": ""
+    }
+  },
+  {
+    "version": "0.7.3",
+    "date": "2026-11-20",
+    "changes": {
+      "ru": "",
+      "en": ""
+    }
+  },
+  {
+    "version": "0.7.2",
+    "date": "2026-11-19",
+    "changes": {
+      "ru": "",
+      "en": ""
+    }
+  },
+  {
+    "version": "0.7.1",
+    "date": "2026-11-18",
+    "changes": {
+      "ru": "",
+      "en": ""
+    }
+  },
+  {
+    "version": "0.7.0",
+    "date": "2026-11-18",
+    "changes": {
+      "ru": "",
+      "en": ""
+    }
+  },
+  {
+    "version": "0.6.0",
+    "date": "2026-11-07",
+    "changes": {
+      "ru": "",
+      "en": ""
+    }
+  },
+  {
+    "version": "0.5.0",
+    "date": "2026-10-19",
+    "changes": {
+      "ru": "",
+      "en": ""
+    }
+  }
+]

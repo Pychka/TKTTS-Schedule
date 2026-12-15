@@ -7,6 +7,7 @@ import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:tktts_schedule/services/auto_update_app/asset.dart';
+import 'package:tktts_schedule/services/auto_update_app/changelog_entry.dart';
 import 'package:tktts_schedule/services/auto_update_app/github_release.dart';
 import 'package:tktts_schedule/services/auto_update_app/release.dart';
 
@@ -24,19 +25,43 @@ Future<Result<Release>> hasUpdate(String version) async {
     if (json.tagName.length < 2 || isActualOrHighest(version, json.tagName.substring(1))) return Result(success: false);
 
     final file = json.assets.cast<Asset?>().firstWhere(
-          (a) => a?.contentType == (Platform.isAndroid ? 'application/vnd.android.package-archive' : Platform.isWindows ? 'application/x-compressed' : null),
-          orElse: () => null,
-        );
-    
-    if (file == null) return Result(success: false);
-
-    return Result(
-      success: true,
-      body: Release(
-        downloadUrl: file.browserDownloadUrl,
-        version: json.tagName
-      )
+      (a) => a?.contentType == (Platform.isAndroid ? 'application/vnd.android.package-archive' : Platform.isWindows ? 'application/x-compressed' : null),
+      orElse: () => null,
     );
+    final changelog = json.assets.cast<Asset?>().firstWhere(
+      (a) => a?.contentType == 'application/json',
+      orElse: () => null,
+    );
+    
+    if (file == null || changelog == null) return Result(success: false);
+
+    try {
+      final request = http.Request('GET', Uri.parse(changelog.browserDownloadUrl))
+        ..headers['User-Agent'] = 'TKTTS_Schedule';
+      final streamed = await client.send(request);
+
+      if (streamed.statusCode != 200) {
+        return Result(success: false);
+      }
+
+      final rawJson = await streamed.stream.bytesToString();
+      final data = jsonDecode(rawJson) as Map<String, dynamic>;
+
+      final entry = ChangelogEntry.fromJson(data);
+
+      return Result(
+        success: true,
+        body: Release(
+          downloadUrl: file.browserDownloadUrl,
+          version: json.tagName,
+          changelog: entry
+        )
+      );
+    } catch (e, o) {
+      debugPrint(e.toString());
+      debugPrintStack(stackTrace: o);
+      return Result<Release>(success: false);
+    }
   } on SocketException catch (e) {
     debugPrint(e.message);
     return Result<Release>(success: false);
@@ -59,16 +84,20 @@ bool isActualOrHighest(String a, String b){
   return aLst[0] >= bLst[0] && aLst[1] >= bLst[1] && aLst[2] >= bLst[2] ;
 }
 
-Future<File> _targetFile() async {
+Future<File> _targetFile({
+  String name = 'TKTTS_Schedule',
+  String androidExtension = 'apk',
+  String windowsExtension = 'rar'
+}) async {
   final String path;
   if (Platform.isAndroid) {
     path = p.join(((await getExternalStorageDirectory()) ??
-          await getApplicationDocumentsDirectory()).path, 'TKTTS_Schedule.apk');
+          await getApplicationDocumentsDirectory()).path, '$name.$androidExtension');
   } else if (Platform.isWindows) {
     path = p.join((await getDownloadsDirectory() ??
-          await getApplicationDocumentsDirectory()).path, 'TKTTS_Schedule.rar');
+          await getApplicationDocumentsDirectory()).path, '$name.$windowsExtension');
   } else {
-    path = p.join((await getApplicationDocumentsDirectory()).path, 'TKTTS_Schedule.rar');
+    path = p.join((await getApplicationDocumentsDirectory()).path, '$name.$windowsExtension');
   }
   return File(path.toString());
 }

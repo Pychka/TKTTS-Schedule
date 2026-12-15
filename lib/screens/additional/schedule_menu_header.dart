@@ -106,7 +106,7 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              getSearch(),
+              searchBar,
               bottomContent,
             ],
           ),

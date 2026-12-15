@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:intl/intl.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:tktts_schedule/models/data_base.dart';
@@ -24,6 +25,7 @@ import 'package:tktts_schedule/ui_models/changed_lesson.dart';
 import 'package:tktts_schedule/ui_models/model_type.dart';
 import 'package:tktts_schedule/ui_models/road_map.dart';
 import 'package:tktts_schedule/ui_models/settings_group.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class MainScreen extends StatefulWidget{
   const MainScreen({super.key});
@@ -407,21 +409,80 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   }
 
   Future<bool?> _showUpdateDialog(String currentVersion, Release result) {
+    final scaler = TextScaler.linear(1);
     return showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        icon: const Icon(Icons.system_update),
-        title: const Text('Доступно обновление'),
+        scrollable: true,
+        icon: Icon(
+          Icons.system_update,
+        ),
+        title: Text(
+          'Доступно обновление',
+          style: TextStyle(
+            fontSize: scaler.scale(18)
+          ),
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text('Текущая версия: $currentVersion'),
-            Text('Новая версия: ${result.version}'),
-            const SizedBox(height: 8),
-            const Text('Обновить сейчас?'),
+            Text(
+              'Текущая версия: $currentVersion',
+              style: TextStyle(
+                fontSize: scaler.scale(16)
+              ),
+            ),
+            Text(
+              'Новая версия: ${result.changelog.version}',
+              style: TextStyle(
+                fontSize: scaler.scale(16)
+              ),
+            ),
+            if(result.changelog.date != null)
+              Text(
+                'Дата релиза: ${DateFormat('dd.MM.yyyy HH:mm').format(result.changelog.date!)}',
+                style: TextStyle(
+                  fontSize: scaler.scale(16)
+                ),
+              ),
+            SizedBox(
+              width: double.maxFinite,
+              child: ExpansionTile(
+                title: Text(
+                  'Список изменений:',
+                  style: TextStyle(
+                    fontSize: scaler.scale(18)
+                  ),
+                ),
+                shape: const Border(),
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.only(bottom: 12),
+                children: [
+                  MediaQuery(
+                    data: MediaQuery.of(context).copyWith(
+                      textScaler: TextScaler.linear(0.9),
+                    ),
+                    child: MarkdownBody(
+                      data: result.changelog.forLocale('ru'),
+                      onTapLink: (String text, String? href, String title) async {
+                        if (href != null) {
+                          final uri = Uri.tryParse(href);
+                          if (uri != null) {
+                            await launchUrl(
+                              uri,
+                              mode: LaunchMode.externalApplication,
+                            );
+                          }
+                        }
+                      },
+                    ),
+                  )
+                ],
+              ),
+            ),
           ],
         ),
         actions: [

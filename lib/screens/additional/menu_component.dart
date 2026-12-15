@@ -9,7 +9,6 @@ import 'package:tktts_schedule/screens/additional/glass_container.dart';
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/storage_service.dart';
 import 'package:tktts_schedule/ui_models/model_type.dart';
-import 'package:tktts_schedule/ui_models/road_map.dart';
 
 class MenuComponent extends StatefulWidget{
   final List<NavItem> navItems;
@@ -425,8 +424,7 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
               _draggingIndex = null;
             });
 
-            await SessionInfo.instance.appSettings.removeNavItem(removedItem);
-            SessionInfo.instance.notifyListeners();
+            SessionInfo.instance.removeNavItem(removedItem);
           },
           builder: (context, candidateData, rejectedData) {
             final isHovering = candidateData.isNotEmpty;
@@ -472,7 +470,7 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
     final baseOffset = switch (alignment) {
       MainAxisAlignment.center => freeSpace / 2,
       MainAxisAlignment.end => freeSpace,
-      _ => 0.0, // MainAxisAlignment.start
+      _ => 0.0,
     };
 
     return baseOffset + _selectedIndex * (itemWidth + widget.spacing);
