@@ -315,6 +315,10 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
     final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
     final navItems = SessionInfo.instance.appSettings.navItems;
     final modelType = scheduleObject.getModelType();
+    final isPinned = navItems?.any(
+        (el) => el.obj?.id == scheduleObject.id && el.obj?.type == modelType,
+      ) ??
+      false;
     final result = await showMenu<String>(
       context: context,
       position: RelativeRect.fromRect(
@@ -347,25 +351,14 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                     ),
                   ),
                   const Divider(height: 1, color: Colors.white),
-                  if(navItems != null)
-                    if(navItems.any((el) => el.obj?.id == scheduleObject.id && el.obj?.type == modelType))
-                      _buildGlassContextItem(
-                        popupContext,
-                        'unpin',
-                        'Открепить',
-                        icon: Symbols.keep_off_rounded,
-                        textColor: Colors.redAccent,
-                        isLast: true,
-                      )
-                    else
-                      _buildGlassContextItem(
-                        popupContext,
-                        'pin',
-                        'Закрепить',
-                        icon: Symbols.keep_rounded,
-                        textColor: Colors.white,
-                        isLast: true,
-                      ),
+                  _buildGlassContextItem(
+                    popupContext,
+                    isPinned ? 'unpin' : 'pin',
+                    isPinned ? 'Открепить' : 'Закрепить',
+                    icon: isPinned ? Symbols.keep_off_rounded : Symbols.keep_rounded,
+                    textColor: isPinned ? Colors.redAccent : Colors.white,
+                    isLast: true,
+                  ),
                 ],
               ),
             ),
