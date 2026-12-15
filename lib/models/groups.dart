@@ -1,11 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:tktts_schedule/models/schedule_object.dart';
+import 'package:tktts_schedule/models/schedule_table_mixin.dart';
 
 @DataClassName('Group', implementing: [ScheduleObject])
-class Groups extends Table {
-  IntColumn get id => integer()();
-  TextColumn get name => text().withLength(min: 1, max: 500)();
-  DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
-  @override
-  Set<Column> get primaryKey => {id};
-}
+class Groups extends Table with ScheduleTableMixin {}

@@ -30,6 +30,7 @@ dependencies:
   permission_handler: ^11.0.0
   open_filex: ^4.7.0
   package_info_plus: ^10.2.2
+  material_symbols_icons: ^4.2960.0
 
 flutter_launcher_icons:
   android: "launcher_icon"

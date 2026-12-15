@@ -29,6 +29,12 @@ class SessionInfo extends ChangeNotifier{
 
     final item = list.removeAt(oldIndex);
     list.insert(newIndex, item);
+    notifyListeners();
+  }
+
+  void removeNavItem(NavItem navItem){
+    appSettings.removeNavItem(navItem);
+    notifyListeners();
   }
 
   Future init() async {
