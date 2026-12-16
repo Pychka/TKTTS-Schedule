@@ -1,29 +1,23 @@
 import 'dart:io';
-import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pasteboard/pasteboard.dart';
-import 'package:flutter/material.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:share_plus/share_plus.dart';
-
 
 Future<void> shareScheduleAsImage(
   BuildContext context,
   Widget scheduleContent, {
   double width = 420,
 }) async {
-  final controller = ScreenshotController();
-
-  final Uint8List imageBytes = await controller.captureFromLongWidget(
+  final imageBytes = await ScreenshotController().captureFromLongWidget(
     InheritedTheme.captureAll(
       context,
       Material(
         color: Colors.white,
         child: SizedBox(
           width: width,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: scheduleContent,
-          ),
+          child: Padding(padding: const EdgeInsets.all(16), child: scheduleContent),
         ),
       ),
     ),
@@ -32,28 +26,33 @@ Future<void> shareScheduleAsImage(
     pixelRatio: 3.0,
   );
 
-  if (Platform.isWindows) {
-    await Pasteboard.writeImage(imageBytes);
+  final fileName = 'schedule_${DateTime.now().millisecondsSinceEpoch}.png';
+  final tempFile = File('${Directory.systemTemp.path}${Platform.pathSeparator}$fileName');
 
-    if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Фото скопировано'),
-          duration: Duration(seconds: 3),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+  if (Platform.isWindows || Platform.isLinux) {
+    try {
+      if (Platform.isWindows) {
+        await Pasteboard.writeImage(imageBytes);
+      } else {
+        await tempFile.writeAsBytes(imageBytes, flush: true);
+        final isWayland = Platform.environment['XDG_SESSION_TYPE'] == 'wayland';
+        if (isWayland) {
+          await Process.start('sh', ['-c', 'wl-copy --type image/png < "${tempFile.path}"'], mode: ProcessStartMode.detached);
+        } else {
+          final res = await Process.run('xclip', ['-selection', 'clipboard', '-t', 'image/png', '-i', tempFile.path]);
+          if (res.exitCode != 0) throw Exception();
+        }
+      }
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Фото скопировано')));
+      }
+    } catch (_) {
+      final uri = await FilePicker.saveFile(dialogTitle: 'Сохранить фото', fileName: fileName, bytes: imageBytes);
+      if (uri != null) await File(uri.toFilePath()).writeAsBytes(imageBytes, flush: true);
     }
-    else {
-    final tempFile = File(
-      '${Directory.systemTemp.path}${Platform.pathSeparator}schedule_${DateTime.now().millisecondsSinceEpoch}.png',
-    );
-    await tempFile.writeAsBytes(imageBytes, flush: true);
-
-    await SharePlus.instance.share(
-      ShareParams(
-        files: [XFile(tempFile.path, mimeType: 'image/png')],
-      ),
-    );
+    return;
   }
+
+  await tempFile.writeAsBytes(imageBytes, flush: true);
+  await SharePlus.instance.share(ShareParams(files: [XFile(tempFile.path, mimeType: 'image/png')]));
 }

@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
@@ -53,7 +53,7 @@ class _ScheduleSchareScreenState extends State<ScheduleSchareScreen> {
             Icons.file_copy_rounded,
             onPressed: () async {
               final fileName = '${widget.baseModel.scheduleObject.name.replaceAll(RegExp(r'[\\/:*?"<>.|]'), '_')}_${DateFormat('dd-MM-yyyy_HH-mm-ss').format(DateTime.now())}.tktts';
-              if (Platform.isWindows) {
+              if (Platform.isWindows || Platform.isLinux) {
                 final bytes = await widget.baseModel.exportEncryptedBytes(
                   from: widget.from,
                   singleDay: widget.singleDay,
@@ -65,12 +65,23 @@ class _ScheduleSchareScreenState extends State<ScheduleSchareScreen> {
                   bytes: bytes,
                 );
 
-                if (savedUri != null && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Сохранено')),
-                  );
+                if (savedUri != null) {
+                  final String outputPath = savedUri.scheme == 'file'
+                      ? savedUri.toFilePath()
+                      : Uri.decodeFull(savedUri.path);
+
+                  final savedFile = File(outputPath);
+                  if (!await savedFile.exists() || await savedFile.length() == 0) {
+                    await savedFile.writeAsBytes(bytes, flush: true);
+                  }
+
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Сохранено')),
+                    );
+                  }
                 }
-              } else {
+              }else {
                 final file = await widget.baseModel.saveEncrypted(
                   fileName,
                   from: widget.from,

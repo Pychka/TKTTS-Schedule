@@ -6,7 +6,7 @@ import 'package:tktts_schedule/ui_models/model_type.dart';
 import 'package:tktts_schedule/ui_models/teacher_model.dart';
 import 'package:tktts_schedule/ui_models/auditory_model.dart';
 import 'package:collection/collection.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:tktts_schedule/date_time_to_int.dart';
 import 'package:tktts_schedule/models/data_base.dart';

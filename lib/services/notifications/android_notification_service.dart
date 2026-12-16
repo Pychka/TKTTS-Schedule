@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:tktts_schedule/ui_models/changed_lesson.dart';
 import 'package:tktts_schedule/ui_models/lessons_model.dart';
@@ -20,9 +21,15 @@ class AndroidNotificationService {
       appUserModelId: 'com.example.tktts_schedule',
       guid: '7f8b3e10-4c2a-4b9d-8e1f-9a0b1c2d3e4f',
     );
+
+    const linuxSettings = LinuxInitializationSettings(
+      defaultActionName: 'Открыть расписание',
+    );
+
     const initSettings = InitializationSettings(
       android: androidSettings,
-      windows: windowsSettings
+      windows: windowsSettings,
+      linux: linuxSettings,
     );
 
     await _plugin.initialize(
@@ -45,6 +52,7 @@ class AndroidNotificationService {
   }
 
   static Future<String?> getInitialPayload() async {
+    if (Platform.isLinux) return null;
     await init();
     final details = await _plugin.getNotificationAppLaunchDetails();
     if (details != null && details.didNotificationLaunchApp) {
@@ -73,6 +81,9 @@ class AndroidNotificationService {
       priority: Priority.high,
     );
     const windowsDetails = WindowsNotificationDetails();
+    const linuxDetails = LinuxNotificationDetails(
+      urgency: LinuxNotificationUrgency.normal,
+    );
 
     final payload = jsonEncode({
       'id': targetId,
@@ -109,6 +120,7 @@ class AndroidNotificationService {
       notificationDetails: const NotificationDetails(
         android: androidDetails,
         windows: windowsDetails,
+        linux: linuxDetails
       ),
     );
   }

@@ -1,5 +1,5 @@
 import 'package:collection/collection.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:tktts_schedule/logic/search/is_equals_strings.dart';
 import 'package:tktts_schedule/logic/search/split_and_clean.dart';

@@ -51,6 +51,7 @@ class UserInfo {
       await AndroidBackgroundSyncHelper.schedulePeriodicSync(SessionInfo.instance.userInfo.syncIntervalMinutes, forceReplace: true);
     }else if(Platform.isWindows){
       await WindowsBackgroundSyncHelper.syncTaskSchedule(value);
+    }else if(Platform.isLinux){
     }
   }
 

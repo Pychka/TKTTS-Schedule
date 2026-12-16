@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tktts_schedule/get_screen_radii.dart';
 import 'package:tktts_schedule/get_size.dart';
 import 'package:tktts_schedule/models/data_base.dart';

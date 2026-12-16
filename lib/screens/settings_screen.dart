@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tktts_schedule/get_size.dart';
 import 'package:tktts_schedule/ui_models/settings_group.dart';
 

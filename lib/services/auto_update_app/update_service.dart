@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:open_filex/open_filex.dart';
@@ -25,7 +25,7 @@ Future<Result<Release>> hasUpdate(String version) async {
     if (json.tagName.length < 2 || isActualOrHighest(version, json.tagName.substring(1))) return Result(success: false);
 
     final file = json.assets.cast<Asset?>().firstWhere(
-      (a) => a?.contentType == (Platform.isAndroid ? 'application/vnd.android.package-archive' : Platform.isWindows ? 'application/x-compressed' : null),
+      (a) => a?.contentType == (Platform.isAndroid ? 'application/vnd.android.package-archive' : Platform.isWindows ? 'application/x-compressed' : Platform.isLinux ? 'application/gzip' : null),
       orElse: () => null,
     );
     final changelog = json.assets.cast<Asset?>().firstWhere(
@@ -87,19 +87,22 @@ bool isActualOrHighest(String a, String b){
 Future<File> _targetFile({
   String name = 'TKTTS_Schedule',
   String androidExtension = 'apk',
-  String windowsExtension = 'rar'
+  String windowsExtension = 'rar',
+  String linuxExtension = 'tar.gz'
 }) async {
   final String path;
   if (Platform.isAndroid) {
     path = p.join(((await getExternalStorageDirectory()) ??
           await getApplicationDocumentsDirectory()).path, '$name.$androidExtension');
-  } else if (Platform.isWindows) {
-    path = p.join((await getDownloadsDirectory() ??
-          await getApplicationDocumentsDirectory()).path, '$name.$windowsExtension');
+  } else if (Platform.isWindows || Platform.isLinux) {
+    final ext = Platform.isWindows ? windowsExtension : linuxExtension;
+    final dir = (await getDownloadsDirectory()) ?? await getApplicationDocumentsDirectory();
+    path = p.join(dir.path, '$name.$ext');
   } else {
-    path = p.join((await getApplicationDocumentsDirectory()).path, '$name.$windowsExtension');
+    final dir = await getApplicationDocumentsDirectory();
+    path = p.join(dir.path, name);
   }
-  return File(path.toString());
+  return File(path);
 }
 
 Future<Result<String>> upload(BuildContext context,Release release) async {
@@ -177,6 +180,38 @@ Future<Result<String>> upload(BuildContext context,Release release) async {
         'explorer.exe',
         [file.path],
         mode: ProcessStartMode.detached,
+      );
+      exit(0);
+    } else if (Platform.isLinux) {
+      final exePath = Platform.resolvedExecutable;
+      final appDir = File(exePath).parent.path;
+      final tmpDir = '$appDir/.update_tmp';
+      final logFile = '$appDir/.update.log';
+
+      final archivePath = file.path;
+
+      final updateCmd = '''
+set -e
+cd "$appDir"
+rm -rf "$tmpDir"
+mkdir -p "$tmpDir"
+tar -xzf "$archivePath" -C "$tmpDir" || { echo "tar failed" >> "$logFile"; exit 1; }
+
+[ -f "$tmpDir/tktts_schedule" ] || { echo "binary missing" >> "$logFile"; exit 1; }
+chmod +x "$tmpDir/tktts_schedule"
+
+rm -f "$exePath"
+cp -a "$tmpDir/." "$appDir/"
+rm -rf "$tmpDir"
+cd "$appDir"
+nohup "$exePath" >> "$logFile" 2>&1 &
+''';
+
+      await Process.start(
+        'sh',
+        ['-c', updateCmd],
+        mode: ProcessStartMode.detached,
+        workingDirectory: appDir,
       );
       exit(0);
     }

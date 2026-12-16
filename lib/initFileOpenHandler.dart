@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/ui_models/base_model.dart';
@@ -7,8 +7,13 @@ import 'package:tktts_schedule/ui_models/base_model.dart';
 const _fileChannel = MethodChannel('tktts_schedule/file_open');
 
 Future<void> initFileOpenHandler(List<String> args, GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey) async {
-  if (Platform.isWindows && args.isNotEmpty) {
-    final file = File(args.first);
+  if ((Platform.isWindows || Platform.isLinux) && args.isNotEmpty) {
+    final rawArg = args.first;
+    final filePath = rawArg.startsWith('file://')
+        ? Uri.parse(rawArg).toFilePath()
+        : rawArg;
+
+    final file = File(filePath);
     if (await file.exists() && file.path.toLowerCase().endsWith('.tktts')) {
       final bytes = await file.readAsBytes();
       await _importBytes(bytes, scaffoldMessengerKey);
