@@ -13,6 +13,7 @@ class ProfileScreen extends StatefulWidget{
 
 class _ProfileScreenState extends State<ProfileScreen> with WidgetsBindingObserver {
   final scaler = TextScaler.linear(1);
+  late ColorScheme colors;
   String version = '';
 
   @override
@@ -23,6 +24,7 @@ class _ProfileScreenState extends State<ProfileScreen> with WidgetsBindingObserv
 
   @override
   Widget build(BuildContext context) {
+    colors = Theme.of(context).colorScheme;
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
@@ -57,7 +59,7 @@ class _ProfileScreenState extends State<ProfileScreen> with WidgetsBindingObserv
                   await SessionInfo.instance.clearUserInfo();
                 }
               },
-              color: Colors.white,
+              color: colors.onPrimary,
               backgroundColor: Colors.red,
               highlightColor: Colors.redAccent
             ),
@@ -107,26 +109,16 @@ class _ProfileScreenState extends State<ProfileScreen> with WidgetsBindingObserv
     IconData icon,
     Function() action,
     {
-      Color color = const Color(0xFFFFFFFF),
-      Color backgroundColor = const Color(0xFF3FA2FF),
-      Color highlightColor = const Color(0xFF458ED2),
+      Color? color = const Color(0xFFFFFFFF),
+      Color? backgroundColor,
+      Color? highlightColor = const Color(0xFF458ED2),
     }
     ){
+    backgroundColor ??= colors.primary;
     final textStyle = TextStyle(
       fontSize: scaler.scale(16),
       fontWeight: FontWeight.w500,
       color: color
-    );
-  
-    final iconButtonStyle = IconButton.styleFrom(
-      backgroundColor: backgroundColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(5),
-      ),
-      foregroundColor: Colors.white,
-      highlightColor: highlightColor,
-      minimumSize: Size.square(45),
-      padding: const EdgeInsets.all(6),
     );
     
     return ElevatedButton.icon(
@@ -139,7 +131,7 @@ class _ProfileScreenState extends State<ProfileScreen> with WidgetsBindingObserv
         text,
         style: textStyle,
       ),
-      style: iconButtonStyle,
+      style: Theme.of(context).iconButtonTheme.style,
       onPressed: action,
     );
   }

@@ -21,7 +21,7 @@ class WheelPickerV2<T> extends StatefulWidget {
     required this.borderRadius,
     this.fontSize = 16,
     this.textScale = 1.0,
-    this.activeTextColor = Colors.white,
+    this.activeTextColor = const Color(0xFFFFFFFF),
     this.baseTextColor = Colors.black,
   });
 

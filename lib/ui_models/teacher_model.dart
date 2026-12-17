@@ -87,7 +87,12 @@ class TeacherModel extends BaseModel<Teacher> {
   }
 
   @override
-  Widget getFooter(LessonsModel lesson, bool isCurrent) {
+  Widget getFooter(
+    LessonsModel lesson,
+    bool isCurrent,
+    TextStyle style,
+    Color onCurrent
+  ) {
     final scaler = TextScaler.linear(1);
     final hasSubgroups = lesson.subgroups.length > 1 || lesson.couple.subgroup > 0;
     return Column(
@@ -121,6 +126,8 @@ class TeacherModel extends BaseModel<Teacher> {
                 Icons.group_rounded,
                 isCurrent,
                 'Группа',
+                style,
+                onCurrent,
                 SessionInfo.instance.scheduleService.changeModelToGroup
               ),
               getObjectFooterButton(
@@ -128,6 +135,8 @@ class TeacherModel extends BaseModel<Teacher> {
                 Icons.door_back_door_rounded,
                 isCurrent,
                 'Аудитория',
+                style,
+                onCurrent,
                 SessionInfo.instance.scheduleService.changeModelToAuditory,
                 align: MainAxisAlignment.end
               ),

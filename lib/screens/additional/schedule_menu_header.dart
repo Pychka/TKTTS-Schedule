@@ -19,6 +19,7 @@ class ScheduleMenuHeader extends StatefulWidget{
 
 class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBindingObserver {
   bool _isSearchExpanded = false;
+  late ColorScheme colors;
   BorderRadius? radius;
 
   @override void initState() {
@@ -29,6 +30,7 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
   }
   @override
   Widget build(BuildContext context) {
+    colors = Theme.of(context).colorScheme;
     final searchBar = getSearch();
     final bottomContent = AnimatedSize(
       duration: const Duration(milliseconds: 220),
@@ -52,7 +54,7 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
             children: [
               if(showType == ShowType.singleDay && dates.isNotEmpty) ...[
                 Divider(
-                  color: Color(0xFFFFFFFF),
+                  color: colors.onPrimary,
                   thickness: 0.8,
                   height: 1.6,
                 ),
@@ -64,7 +66,7 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
                     initialValue: date ?? model.object.groupedRawLessons.keys.first,
                     values: model.object.groupedRawLessons.keys.toList(),
                     fontSize: 20,
-                    baseTextColor: Colors.white,
+                    baseTextColor: colors.onPrimary,
                     onChanged: (value) {
                       SessionInfo.instance.scheduleService.selectedDate = value;
                     },

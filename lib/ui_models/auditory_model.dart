@@ -92,7 +92,12 @@ class AuditoryModel extends BaseModel<Auditory> {
   }
 
   @override
-  Widget getFooter(LessonsModel lesson, bool isCurrent) {
+  Widget getFooter(
+    LessonsModel lesson,
+    bool isCurrent,
+    TextStyle style,
+    Color onCurrent
+  ) {
     final scaler = TextScaler.linear(1);
     final hasSubgroups = lesson.subgroups.length > 1 || lesson.couple.subgroup > 0;
     return Column(
@@ -126,12 +131,16 @@ class AuditoryModel extends BaseModel<Auditory> {
               Icons.person_rounded,
               isCurrent,
               'Преподаватель',
+              style,
+              onCurrent,
               SessionInfo.instance.scheduleService.changeModelToTeacher,
             ),
             getObjectFooterButton(
               subgroup.group, Icons.group_rounded,
               isCurrent,
               'Группа',
+              style,
+              onCurrent,
               SessionInfo.instance.scheduleService.changeModelToGroup,
               align: MainAxisAlignment.end
             ),

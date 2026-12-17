@@ -39,6 +39,7 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
   double itemWidth = 50;
   late List<NavItem> items;
   final GlobalKey _rowKey = GlobalKey();
+  late ColorScheme colors;
   int _selectedIndex = 0;
   int? _lastItemsLength;
   int? _draggingIndex;
@@ -78,6 +79,7 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
   
   @override
   Widget build(BuildContext context) {
+    colors =  Theme.of(context).colorScheme;
     return ValueListenableBuilder<AlignmentGeometry>(
       valueListenable: SessionInfo.instance.appSettings.bottomNavAligmentNotifier,
       builder: (context, screenAlignment, child) {
@@ -428,8 +430,8 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
           },
           builder: (context, candidateData, rejectedData) {
             final isHovering = candidateData.isNotEmpty;
-            final divider = const Divider(
-              color: Colors.white,
+            final divider = Divider(
+              color: colors.onPrimary,
               thickness: 1,
               height: 1.5,
             );
@@ -441,9 +443,9 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
                 color: isHovering ? Colors.redAccent : const Color(0xCCFF0000),
                 borderRadius: _buttonBorderRadius,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.delete_outline_rounded,
-                color: Colors.white,
+                color: colors.onPrimary,
                 semanticLabel: 'Удалить вкладку',
               ),
             );
@@ -508,14 +510,14 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
                     padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                     child: Text(
                       item.obj!.name ?? 'Действия',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
-                        color: Colors.white,
+                        color: colors.onPrimary,
                       ),
                     ),
                   ),
-                  const Divider(height: 1, color: Colors.white),
+                  Divider(height: 1, color: colors.onPrimary),
                   _buildGlassContextItem(
                     popupContext,
                     'delete',
@@ -551,9 +553,10 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
     String value,
     String title, {
     IconData? icon,
-    Color textColor = Colors.white,
+    Color? textColor,
     bool isLast = false,
   }) {
+    textColor ??= colors.onPrimary;
     final radius = BorderRadius.vertical(
       bottom: isLast ? const Radius.circular(15) : Radius.zero,
     );

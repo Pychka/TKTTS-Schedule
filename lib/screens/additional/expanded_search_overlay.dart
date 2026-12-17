@@ -33,6 +33,7 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
   final FocusNode _focusNode = FocusNode();
   String query = "";
   final SearchController _searchController = SearchController();
+  late ColorScheme colors;
 
   @override
   void initState() {
@@ -61,22 +62,14 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
 
   @override
   Widget build(BuildContext context) {
+    colors = Theme.of(context).colorScheme;
     final scaler = TextScaler.linear(widget.textScale);
     final textStyle = TextStyle(
-      color: Colors.white,
+      color: colors.onPrimary,
       fontWeight: FontWeight.w900,
       fontSize: scaler.scale(18),
     );
-    final iconButtonStyle = IconButton.styleFrom(
-      backgroundColor: Color(0xFF3FA2FF),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(15 - 6.0),
-      ),
-      highlightColor: const Color.fromARGB(255, 44, 171, 255),
-      fixedSize: Size.square(45),
-      padding: const EdgeInsets.all(6),
-    );
-    final secondIconButtonStyle = iconButtonStyle.copyWith(backgroundColor: const WidgetStatePropertyAll<Color>(Color(0x254A5E72)));
+    final secondIconButtonStyle = Theme.of(context).iconButtonTheme.style!.copyWith(backgroundColor: const WidgetStatePropertyAll<Color>(Color(0x254A5E72)));
     return Stack(
       children: [
         Positioned(
@@ -99,7 +92,7 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                           controller: _searchController,
                           focusNode: _focusNode,
                           style: textStyle,
-                          cursorColor: Colors.white,
+                          cursorColor: colors.onPrimary,
                           decoration: InputDecoration(
                             contentPadding: EdgeInsets.only(left: 10),
                             hintText: 'Выберите из списка...',
@@ -119,7 +112,7 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                           IconButton(
                             icon: Icon(
                               Icons.close,
-                              color: Colors.white,
+                              color: colors.onPrimary,
                               size: scaler.scale(24),
                             ),
                             tooltip: 'Очистить поиск',
@@ -135,7 +128,7 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                         IconButton(
                           icon: Icon(
                             Icons.arrow_upward_rounded,
-                            color: Colors.white,
+                            color: colors.onPrimary,
                             size: scaler.scale(24),
                           ),
                           tooltip: 'Свернуть результаты поиска',
@@ -161,7 +154,7 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                                     padding: EdgeInsets.all(16.0),
                                     child: Text(
                                       'Ничего не найдено',
-                                      style: TextStyle(color: Colors.white, fontSize: scaler.scale(16)),
+                                      style: TextStyle(color: colors.onPrimary, fontSize: scaler.scale(16)),
                                     ),
                                   )
                                 : ListView.builder(
@@ -182,8 +175,8 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                                               child: Text(
                                                 group.name,
                                                 textScaler: scaler,
-                                                style: const TextStyle(
-                                                  color: Colors.white,
+                                                style: TextStyle(
+                                                  color: colors.onPrimary,
                                                   fontSize: 16,
                                                   fontWeight: FontWeight.w600,
                                                 ),
@@ -200,9 +193,6 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                                             }
                                             search();
                                           },
-                                          style: IconButton.styleFrom(
-                                            iconSize: scaler.scale(24)
-                                          ),
                                           tooltip: 'Добавить в избранное',
                                           icon: _getFavoriteIcon(group),
                                         ),
@@ -343,20 +333,20 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                     padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                     child: Text(
                       'Действия',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
-                        color: Colors.white,
+                        color: colors.onPrimary,
                       ),
                     ),
                   ),
-                  const Divider(height: 1, color: Colors.white),
+                  Divider(height: 1, color: colors.onPrimary),
                   _buildGlassContextItem(
                     popupContext,
                     isPinned ? 'unpin' : 'pin',
                     isPinned ? 'Открепить' : 'Закрепить',
                     icon: isPinned ? Symbols.keep_off_rounded : Symbols.keep_rounded,
-                    textColor: isPinned ? Colors.redAccent : Colors.white,
+                    textColor: isPinned ? Colors.redAccent : colors.onPrimary,
                     isLast: true,
                   ),
                 ],
@@ -393,9 +383,10 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
     String value,
     String title, {
     IconData? icon,
-    Color textColor = Colors.white,
+    Color? textColor,
     bool isLast = false,
   }) {
+    textColor ??= colors.onPrimary;
     final radius = BorderRadius.vertical(
       bottom: isLast ? const Radius.circular(15) : Radius.zero,
     );

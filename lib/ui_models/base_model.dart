@@ -66,7 +66,12 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
 
   Map<DateTime, List<LessonsModel>> get groupedRawLessons => groupBy(lessons, (lesson) => lesson.couple.date );
 
-  Widget getFooter(LessonsModel lesson, bool isCurrent){
+  Widget getFooter(
+    LessonsModel lesson,
+    bool isCurrent,
+    TextStyle style,
+    Color onCurrent
+  ){
     return Text('Заглушка');
   }
 
@@ -75,6 +80,8 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
     IconData icon,
     bool isCurrent,
     String semanticLabelIcon,
+    TextStyle style,
+    Color onCurrent,
     Future<dynamic> Function({required int id, bool changeSelection}) changeModel,
     {
       MainAxisAlignment align = MainAxisAlignment.start
@@ -103,7 +110,7 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
           children: [
             Icon(
               icon,
-              color: isCurrent ? Colors.white : Colors.black87,
+              color: isCurrent ? onCurrent : Colors.black87,
               semanticLabel: semanticLabelIcon,
             ),
             Flexible(
@@ -113,10 +120,8 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
                 overflow: TextOverflow.ellipsis,
                 textScaler: scaler,
                 maxLines: 2, 
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.normal,
-                  color: isCurrent ? Colors.white : Colors.black87
+                style: style.copyWith(
+                  color: isCurrent ? onCurrent : null,
                 ),
               ),
             ),

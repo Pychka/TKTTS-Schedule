@@ -18,20 +18,20 @@ class _ImportScheduleScreenState extends State<ImportScheduleScreen> with Widget
     fontSize: 16,
     fontWeight: FontWeight.normal
   );
-  
-  final iconButtonStyle = IconButton.styleFrom(
-    backgroundColor: Color(0xFF3FA2FF),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(5),
-    ),
-    foregroundColor: Colors.white,
-    highlightColor: const Color.fromARGB(255, 44, 171, 255),
-    minimumSize: Size.square(45),
-    padding: const EdgeInsets.all(6),
-  );
 
   @override
   Widget build(BuildContext context) {
+  final colors = Theme.of(context).colorScheme;
+  final iconButtonStyle = IconButton.styleFrom(
+    backgroundColor: colors.primary,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(5),
+    ),
+    foregroundColor: colors.onPrimary,
+    highlightColor: colors.primary,
+    minimumSize: Size.square(45),
+    padding: const EdgeInsets.all(6),
+  );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,

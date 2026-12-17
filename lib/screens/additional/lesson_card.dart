@@ -23,7 +23,9 @@ class LessonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = (isCurrent && showAdditionalInfo) ? Colors.white : Colors.black;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final textColor = (isCurrent && showAdditionalInfo) ? colors.onPrimary : Colors.black;
     
     return SizedBox(
       width: width,
@@ -62,19 +64,15 @@ class LessonCard extends StatelessWidget {
                                 Text(
                                   "${lesson.call.time} пара",
                                   textScaler: scaler,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w900,
-                                    color: textColor,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    color: isCurrent ? theme.colorScheme.onPrimary : null,
                                   ),
                                 ),
                                 Text(
                                   "${lesson.call.timeStart} - ${lesson.call.timeEnd}",
                                   textScaler: scaler,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w900,
-                                    color: textColor,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    color: isCurrent ? theme.colorScheme.onPrimary : null,
                                   ),
                                 ),
                               ],
@@ -82,10 +80,8 @@ class LessonCard extends StatelessWidget {
                             Text(
                               lesson.couple.subject,
                               textScaler: scaler,
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.normal,
-                                color: textColor,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: isCurrent ? theme.colorScheme.onPrimary : null,
                               ),
                             ),
                             footer,

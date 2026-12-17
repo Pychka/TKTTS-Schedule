@@ -10,11 +10,12 @@ Future<void> shareScheduleAsImage(
   Widget scheduleContent, {
   double width = 420,
 }) async {
+  final colors = Theme.of(context).colorScheme;
   final imageBytes = await ScreenshotController().captureFromLongWidget(
     InheritedTheme.captureAll(
       context,
       Material(
-        color: Colors.white,
+        color: colors.onPrimary,
         child: SizedBox(
           width: width,
           child: Padding(padding: const EdgeInsets.all(16), child: scheduleContent),

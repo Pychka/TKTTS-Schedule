@@ -33,21 +33,15 @@ class SearchComponentV2State extends State<SearchComponentV2> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final scaler = TextScaler.linear(widget.textScale);
     final textStyle = TextStyle(
-      color: Colors.white,
+      color: colors.onPrimary,
       fontWeight: FontWeight.w900,
       fontSize: scaler.scale(18),
     );
-    final iconButtonStyle = IconButton.styleFrom(
-      backgroundColor: Color(0xFF3FA2FF),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(15 - 6.0),
-      ),
-      highlightColor: const Color.fromARGB(255, 44, 171, 255),
-      fixedSize: Size.square(45),
-      padding: const EdgeInsets.all(6),
-    );
+    final iconButtonStyle = theme.iconButtonTheme.style!;
     final secondIconButtonStyle = iconButtonStyle.copyWith(backgroundColor: const WidgetStatePropertyAll<Color>(Color(0x254A5E72)));
     return Container(
       key: _barKey,
@@ -89,7 +83,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
               highlightColor: const Color(0xB73FA2FF),
             ),
             child: PopupMenuButton<ShowType>(
-              icon: Icon(Icons.filter_list, color: Colors.white, size: scaler.scale(32)),
+              icon: Icon(Icons.filter_list, color: colors.onPrimary, size: scaler.scale(32)),
               tooltip: 'Тип отображения',
               style: iconButtonStyle,
               menuPadding: EdgeInsets.zero,
@@ -118,7 +112,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
                             style: TextStyle(
                               fontSize: scaler.scale(18),
                               fontWeight: FontWeight.w900,
-                              color: Colors.white,
+                              color: colors.onPrimary,
                             ),
                           ),
                         ),
@@ -158,7 +152,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
           title,
           textScaler: scaler,
           style: TextStyle(
-            color: Colors.white,
+            color: const Color(0xFFFFFFFF),
             fontSize: scaler.scale(16),
             fontWeight: isSelected ? FontWeight.w900 : FontWeight.bold,
           ),

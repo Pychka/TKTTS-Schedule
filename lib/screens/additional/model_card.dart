@@ -29,6 +29,7 @@ class ModelCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final dates = days.keys.toList();
     final lessons = days.values.toList();
+    final theme = Theme.of(context);
     double currentSize;
     
     return Wrap(
@@ -46,7 +47,12 @@ class ModelCard extends StatelessWidget {
           scaler: scaler,
           showAdditionalInfo: showShare,
           footerBuilder: (lesson, isCurrent) => 
-            model.getFooter(lesson, isCurrent),
+            model.getFooter(
+              lesson,
+              isCurrent,
+              theme.textTheme.bodyMedium!,
+              theme.colorScheme.onPrimary
+            ),
         );
       })
     );

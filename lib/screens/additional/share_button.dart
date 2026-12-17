@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tktts_schedule/screens/additional/schedule_share_screen.dart';
 import 'package:tktts_schedule/session_info.dart';
+import 'package:tktts_schedule/themes/light_blue.dart';
 
 IconButton shareButton(
   BuildContext context,
@@ -12,15 +13,8 @@ IconButton shareButton(
     Color? highlightColor = const Color(0xFF2CABFF),
     ButtonStyle? style
   }){
-  style ??= IconButton.styleFrom(
-    backgroundColor: backgroundColor,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(15),
-    ),
-    highlightColor: highlightColor,
-    fixedSize: Size.square(45),
-    padding: const EdgeInsets.all(6),
-  );
+    final theme = Theme.of(context);
+  style ??= IconButton.styleFrom(backgroundColor: AppPalette.transparent);
 
   return IconButton(
     style: style,
@@ -34,7 +28,7 @@ IconButton shareButton(
           if(currentModel == null) return SizedBox.shrink();
 
           return Dialog(
-            backgroundColor: Colors.white,
+            backgroundColor: theme.colorScheme.onPrimary,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
             ),
@@ -63,14 +57,7 @@ IconButton shareButton(
                           IconButton(
                             onPressed: () => Navigator.of(context).pop(),
                             icon: const Icon(Icons.close, size: 20),
-                            style: IconButton.styleFrom(
-                              backgroundColor: const Color(0xFFE5F1FD),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              padding: const EdgeInsets.all(6),
-                              minimumSize: const Size(40, 40),
-                            ),
+                            style: theme.iconButtonTheme.style
                           ),
                         ],
                       ),

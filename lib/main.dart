@@ -12,6 +12,7 @@ import 'package:tktts_schedule/services/background/windows_background_sync_helpe
 import 'package:tktts_schedule/services/notifications/android_notification_service.dart';
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/storage_service.dart';
+import 'package:tktts_schedule/themes/light_blue.dart';
 
 final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
@@ -134,18 +135,7 @@ class MainApp extends StatelessWidget {
       scaffoldMessengerKey: scaffoldMessengerKey,
       title: 'ТКТТС Расписание',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.lightBlueAccent,
-          brightness: Brightness.light, 
-        ),
-        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-          backgroundColor: Colors.white,
-          selectedItemColor: Colors.blueAccent,
-          unselectedItemColor: Color(0xFF94A3B8)
-        ),
-      ),
+      theme: AppThemes.themes[AppThemeType.light],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       supportedLocales: const [
         Locale('ru', 'RU'),

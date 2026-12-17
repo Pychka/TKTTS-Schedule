@@ -32,7 +32,7 @@ class DayCard extends StatelessWidget {
   Widget build(BuildContext context) {
     String rawDay = DateFormat('EEEE, dd.MM.yyyy').format(date);
     final showType = SessionInfo.instance.scheduleService.showTypeNotifier.value;
-
+    final theme = Theme.of(context);
     return SizedBox(
       width: cardWidth,
       child: Card(
@@ -62,10 +62,7 @@ class DayCard extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 '${rawDay[0].toUpperCase()}${rawDay.substring(1)}',
-                                style: const TextStyle(
-                                  fontSize: 25,
-                                  fontWeight: FontWeight.w400,
-                                ),
+                                style: theme.textTheme.headlineMedium
                               ),
                             ),
                             if(showAdditionalInfo)
