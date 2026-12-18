@@ -112,8 +112,7 @@ class GroupModel extends BaseModel<Group> {
   Widget getFooter(
     LessonsModel lesson,
     bool isCurrent,
-    TextStyle style,
-    Color onCurrent
+    BuildContext context
     ) {
     final scaler = TextScaler.linear(1);
     final hasSubgroups = lesson.subgroups.length > 1 || lesson.couple.subgroup > 0;
@@ -126,9 +125,8 @@ class GroupModel extends BaseModel<Group> {
           Text(
             lesson.subgroups.length == 1 ? "Подгруппа ${lesson.subgroups.first.number}" : "Подгруппы",
             textScaler: scaler,
-            style: TextStyle(
-              fontSize: 16,
-              color: isCurrent ? Colors.white70 : Colors.grey
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant
             ),
           ),
         for(final subgroup in lesson.subgroups)
@@ -138,18 +136,14 @@ class GroupModel extends BaseModel<Group> {
                 Text(
                   "${subgroup.number}:",
                   textScaler: scaler,
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: isCurrent ? Colors.white70 : Colors.black87
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
               getObjectFooterButton(
                 subgroup.teacher,
                 Icons.person_rounded,
                 isCurrent,
                 'Преподаватель',
-                style,
-                onCurrent,
+                context,
                 SessionInfo.instance.scheduleService.changeModelToTeacher
               ),
               getObjectFooterButton(
@@ -157,8 +151,7 @@ class GroupModel extends BaseModel<Group> {
                 Icons.door_back_door_rounded,
                 isCurrent,
                 'Аудитория',
-                style,
-                onCurrent,
+                context,
                 SessionInfo.instance.scheduleService.changeModelToAuditory,
                 align: MainAxisAlignment.end
               ),

@@ -25,7 +25,7 @@ class LessonCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final textColor = (isCurrent && showAdditionalInfo) ? colors.onPrimary : Colors.black;
+    final textColor = (isCurrent && showAdditionalInfo) ? colors.onPrimary : null;
     
     return SizedBox(
       width: width,
@@ -65,14 +65,14 @@ class LessonCard extends StatelessWidget {
                                   "${lesson.call.time} пара",
                                   textScaler: scaler,
                                   style: theme.textTheme.titleMedium?.copyWith(
-                                    color: isCurrent ? theme.colorScheme.onPrimary : null,
+                                    color: textColor,
                                   ),
                                 ),
                                 Text(
                                   "${lesson.call.timeStart} - ${lesson.call.timeEnd}",
                                   textScaler: scaler,
                                   style: theme.textTheme.titleMedium?.copyWith(
-                                    color: isCurrent ? theme.colorScheme.onPrimary : null,
+                                    color: textColor,
                                   ),
                                 ),
                               ],
@@ -81,7 +81,7 @@ class LessonCard extends StatelessWidget {
                               lesson.couple.subject,
                               textScaler: scaler,
                               style: theme.textTheme.bodyMedium?.copyWith(
-                                color: isCurrent ? theme.colorScheme.onPrimary : null,
+                                color: textColor,
                               ),
                             ),
                             footer,

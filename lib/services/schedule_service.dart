@@ -30,7 +30,7 @@ class ScheduleService {
   final coupleService = CoupleService();
   ScheduleObject? selectedObject;
   ScheduleObjectMetadata<BaseModel>? _currentModel;
-  late List<ScheduleObject> objects;
+  List<ScheduleObject> objects = [];
   ValueNotifier<ScheduleObjectMetadata<BaseModel>?> currentModelNotifier = ValueNotifier(null);
   late ValueNotifier<ScheduleObject?> selectedObjectNotifier;
   late ValueNotifier<ShowType> showTypeNotifier;

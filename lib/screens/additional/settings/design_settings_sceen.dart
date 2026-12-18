@@ -22,6 +22,7 @@ class _DesignSettingsSceenState extends State<DesignSettingsSceen> with WidgetsB
 
   @override
   Widget build(BuildContext context) {
+    final borderRadius = BorderRadius.circular(15 - 5);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -35,7 +36,7 @@ class _DesignSettingsSceenState extends State<DesignSettingsSceen> with WidgetsB
           ),
         ),
         WheelPickerV2(
-          borderRadius: 15 - 5,
+          borderRadius: borderRadius,
           initialValue: SessionInfo.instance.appSettings.bottomNavStretchNotifier.value,
           values: [MainAxisSize.min, MainAxisSize.max],
           onChanged: (val) {
@@ -60,7 +61,7 @@ class _DesignSettingsSceenState extends State<DesignSettingsSceen> with WidgetsB
               ),
             ),
             WheelPickerV2(
-              borderRadius: 15 - 5,
+              borderRadius: borderRadius,
               initialValue: SessionInfo.instance.appSettings.bottomNavContentAligmentNotifier.value,
               values: [MainAxisAlignment.start, MainAxisAlignment.center, MainAxisAlignment.end],
               onChanged: (val) {
@@ -87,7 +88,7 @@ class _DesignSettingsSceenState extends State<DesignSettingsSceen> with WidgetsB
               ),
             ),
             WheelPickerV2(
-              borderRadius: 15 - 5,
+              borderRadius: borderRadius,
               initialValue: SessionInfo.instance.appSettings.bottomNavAligmentNotifier.value,
               values: [Alignment.bottomLeft, Alignment.bottomCenter, Alignment.bottomRight],
               onChanged: (val) {

@@ -32,8 +32,6 @@ class MenuComponent extends StatefulWidget{
 class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserver {
   MainAxisAlignment? _lastAlignment;
   MainAxisSize? _lastStretch;
-  BorderRadius _menuBorderRadius = const BorderRadius.all(Radius.circular(15));
-  BorderRadius _buttonBorderRadius = const BorderRadius.all(Radius.circular(11));
   final ScrollController _scrollController = ScrollController();
   final TextScaler textScaler = TextScaler.linear(1.0);
   double itemWidth = 50;
@@ -48,9 +46,6 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
   void initState() {
     super.initState();
     _selectedIndex = widget.selectedIndex;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _initRadius();
-    });
     items = List.from(widget.navItems);
   }
   
@@ -79,6 +74,8 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
   
   @override
   Widget build(BuildContext context) {
+    final menuBorderRadius = getRadiusByScreen(15);
+    final buttonBorderRadius = getAdjustedRadius(menuBorderRadius, - 4);
     colors =  Theme.of(context).colorScheme;
     return ValueListenableBuilder<AlignmentGeometry>(
       valueListenable: SessionInfo.instance.appSettings.bottomNavAligmentNotifier,
@@ -94,7 +91,7 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
       child: Container(
         margin: EdgeInsets.all(8.0),
         child: GlassContainer(
-            borderRadius: _menuBorderRadius,
+            borderRadius: menuBorderRadius,
             child: LayoutBuilder(
               builder: (context, constraints) {
                 itemWidth = getSize(50, constraints.maxWidth, space: widget.spacing);
@@ -120,7 +117,10 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        buildTrashBox(false),
+                        buildTrashBox(
+                          false,
+                          buttonBorderRadius
+                        ),
                         Flexible(
                           child: SingleChildScrollView(
                           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
@@ -163,8 +163,8 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
                                       width: itemWidth,
                                       child: Container(
                                         decoration: BoxDecoration(
-                                          color: const Color.fromARGB(220, 40, 146, 245),
-                                          borderRadius: _buttonBorderRadius,
+                                          color: colors.primary,
+                                          borderRadius: buttonBorderRadius,
                                           boxShadow: const [
                                             BoxShadow(
                                               color: Color(0x20000000),
@@ -242,7 +242,8 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
                                               Widget buttonContent = getButtonContext(
                                                 isSelected,
                                                 text,
-                                                item
+                                                item,
+                                                buttonBorderRadius
                                               );
 
 
@@ -251,12 +252,13 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
                                                   true,
                                                   text,
                                                   item,
+                                                  buttonBorderRadius,
                                                   index: index
                                                 );
                                                 return LongPressDraggable<int>(
                                                   data: index,
                                                   feedback: Card(
-                                                    shape: RoundedRectangleBorder(borderRadius: _buttonBorderRadius),
+                                                    shape: RoundedRectangleBorder(borderRadius: buttonBorderRadius),
                                                     color: Color(0xD22E9AFF),
                                                     child: Opacity(
                                                       opacity: 0.8,
@@ -345,7 +347,7 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
     );
   }
 
-  Widget getButtonContext(bool isSelected, String? text, NavItem item, { int index = -1 }){
+  Widget getButtonContext(bool isSelected, String? text, NavItem item, BorderRadius buttonBorderRadius, { int index = -1 }){
     return AnimatedContainer(
       duration: const Duration(milliseconds: 400),
       curve: Curves.easeInOut,
@@ -359,7 +361,7 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
           color: Colors.transparent,
         ),
         color: _draggingIndex == null ? Colors.transparent : _draggingIndex == index ? Color(0xB3FFFFFF) : Color(0xFFFFFFFF),
-        borderRadius: _buttonBorderRadius,
+        borderRadius: buttonBorderRadius,
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -402,7 +404,7 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
     );
   }
 
-  Widget buildTrashBox(bool isTrashOnLeft) {
+  Widget buildTrashBox(bool isTrashOnLeft, BorderRadius buttonBorderRadius) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOutCubic,
@@ -441,7 +443,7 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
               margin: EdgeInsets.only(right: 4, top: 4),
               decoration: BoxDecoration(
                 color: isHovering ? Colors.redAccent : const Color(0xCCFF0000),
-                borderRadius: _buttonBorderRadius,
+                borderRadius: buttonBorderRadius,
               ),
               child: Icon(
                 Icons.delete_outline_rounded,
@@ -614,30 +616,5 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeOutCubic,
     );
-  }
-
-  void _initRadius() {
-    final res = getScreenRadii();
-    if (res == null) return;
-    final menuBaseRadius = 15.0;
-    final buttonBaseRadius = menuBaseRadius - 4.0;
-    final topLeft = ((res['topLeft'] as double?) ?? 15.0) - 8.0;
-    final topRight = ((res['topRight'] as double?) ?? 15.0) - 8.0;
-    final bottomLeft = ((res['bottomLeft'] as double?) ?? 15.0) - 8.0;
-    final bottomRight = ((res['bottomRight'] as double?) ?? 15.0) - 8.0;
-    setState(() {
-      _menuBorderRadius = BorderRadius.only(
-        topLeft: Radius.circular(topLeft >= 0.0 ? topLeft : menuBaseRadius),
-        topRight: Radius.circular(topRight >= 0.0 ? topRight : menuBaseRadius),
-        bottomLeft: Radius.circular(bottomLeft >= 0.0 ? bottomLeft : menuBaseRadius),
-        bottomRight: Radius.circular(bottomRight >= 0.0 ? bottomRight : menuBaseRadius),
-      );
-      _buttonBorderRadius = BorderRadius.only(
-        topLeft: Radius.circular(topLeft - 4.0 >= 0.0 ? topLeft - 4.0 : menuBaseRadius),
-        topRight: Radius.circular(topRight - 4.0 >= 0.0 ? topRight - 4.0 : menuBaseRadius),
-        bottomLeft: Radius.circular(bottomLeft - 4.0 >= 0.0 ? bottomLeft - 4.0 : buttonBaseRadius),
-        bottomRight: Radius.circular(bottomRight - 4.0 >= 0.0 ? bottomRight - 4.0 : buttonBaseRadius),
-      );
-    });
   }
 }

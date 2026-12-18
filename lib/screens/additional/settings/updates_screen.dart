@@ -33,7 +33,7 @@ class _UpdatesScreenState extends State<UpdatesScreen> with WidgetsBindingObserv
         ),
         Expanded(
           child: WheelPickerV2(
-            borderRadius: 15 - 5,
+            borderRadius: BorderRadius.circular(15 - 5),
             initialValue: SessionInfo.instance.userInfo.syncIntervalMinutes,
             fontSize: 18,
             values: List.generate(22, (i) => 15 + i * 5),

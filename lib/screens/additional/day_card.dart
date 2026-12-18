@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:tktts_schedule/get_screen_radii.dart';
 import 'package:tktts_schedule/get_size.dart';
 import 'package:tktts_schedule/screens/additional/lesson_card.dart';
 import 'package:tktts_schedule/screens/additional/share_button.dart';
@@ -33,11 +36,15 @@ class DayCard extends StatelessWidget {
     String rawDay = DateFormat('EEEE, dd.MM.yyyy').format(date);
     final showType = SessionInfo.instance.scheduleService.showTypeNotifier.value;
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final radius = getRadiusByScreen(20);
     return SizedBox(
       width: cardWidth,
       child: Card(
-        color: const Color.fromARGB(255, 243, 249, 255),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        color: colorScheme.surfaceContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius
+        ),
         margin: EdgeInsets.zero,
         elevation: 0,
         child: Column(
@@ -56,7 +63,7 @@ class DayCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(10, 6, 5, 0),
+                        padding: const EdgeInsets.fromLTRB(10, 5.5, 5.5, 0),
                         child: Row(
                           children: [
                             Expanded(
@@ -74,9 +81,7 @@ class DayCard extends StatelessWidget {
                                     context,
                                     from: showType == ShowType.today ? DateUtils.dateOnly(date) : date,
                                     singleDay: showType == ShowType.today,
-                                    backgroundColor: const Color(0x00FFFFFF),
-                                    fontColor: const Color(0xFF000000),
-                                    highlightColor: const Color(0xFF78BFFF)
+                                    radius: getAdjustedRadius(radius, -5.5)
                                   );
                                 }
                               ),

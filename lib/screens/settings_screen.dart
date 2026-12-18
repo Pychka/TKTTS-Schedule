@@ -16,6 +16,7 @@ class SettingsScreen extends StatefulWidget{
 class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return LayoutBuilder(builder: (context, constraints) {
       return Padding(
         padding: EdgeInsets.fromLTRB(5, 0, 5, 0),
@@ -30,7 +31,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                 return SizedBox(
                   width: getSize(400, constraints.maxWidth, space: 10, screenSpace: 10),
                   child: Card(
-                    color: const Color(0xFFE5F1FD),
+                    color: colorScheme.surfaceContainer,
                     child: Padding(
                       padding:  EdgeInsetsGeometry.symmetric(horizontal: 0, vertical: 8),
                       child: Column(

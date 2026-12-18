@@ -8,7 +8,7 @@ class WheelPickerV2<T> extends StatefulWidget {
   final Color baseTextColor;
   final double fontSize;
   final double textScale;
-  final double borderRadius;
+  final BorderRadius borderRadius;
   final ValueChanged<T> onChanged;
   final String Function(T value) labelBuilder;
 
@@ -100,8 +100,8 @@ class _WheelPickerV2State<T> extends State<WheelPickerV2<T>> {
                 final isSelected = value == selectedValue;
                 return Card(
                   key: _itemKeys[index],
-                  color: isSelected ? const Color(0xFF4BA8FF) : Colors.transparent,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(widget.borderRadius)),
+                  color: isSelected ? Theme.of(context).colorScheme.primary : Colors.transparent,
+                  shape: RoundedRectangleBorder(borderRadius: widget.borderRadius),
                   elevation: 0,
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(

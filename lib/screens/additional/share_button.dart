@@ -11,10 +11,16 @@ IconButton shareButton(
     Color? backgroundColor,
     Color? fontColor = const Color(0xFFFFFFFF),
     Color? highlightColor = const Color(0xFF2CABFF),
-    ButtonStyle? style
+    ButtonStyle? style,
+    BorderRadius? radius
   }){
-    final theme = Theme.of(context);
-  style ??= IconButton.styleFrom(backgroundColor: AppPalette.transparent);
+  final theme = Theme.of(context);
+  style ??= IconButton.styleFrom(
+    backgroundColor: AppPalette.transparent,
+    shape: RoundedRectangleBorder(
+      borderRadius: radius ?? BorderRadius.circular(20),
+    ),
+  );
 
   return IconButton(
     style: style,

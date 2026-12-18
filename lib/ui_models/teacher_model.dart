@@ -90,8 +90,7 @@ class TeacherModel extends BaseModel<Teacher> {
   Widget getFooter(
     LessonsModel lesson,
     bool isCurrent,
-    TextStyle style,
-    Color onCurrent
+    BuildContext context
   ) {
     final scaler = TextScaler.linear(1);
     final hasSubgroups = lesson.subgroups.length > 1 || lesson.couple.subgroup > 0;
@@ -104,9 +103,8 @@ class TeacherModel extends BaseModel<Teacher> {
           Text(
             "Подгруппы:",
             textScaler: scaler,
-            style: TextStyle(
-              fontSize: 16,
-              color: isCurrent ? Colors.white70 : Colors.grey
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant
             ),
           ),
         for(final subgroup in lesson.subgroups)
@@ -116,18 +114,14 @@ class TeacherModel extends BaseModel<Teacher> {
                 Text(
                   "${subgroup.number}:",
                   textScaler: scaler,
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: isCurrent ? Colors.white70 : Colors.black87
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
               getObjectFooterButton(
                 subgroup.group,
                 Icons.group_rounded,
                 isCurrent,
                 'Группа',
-                style,
-                onCurrent,
+                context,
                 SessionInfo.instance.scheduleService.changeModelToGroup
               ),
               getObjectFooterButton(
@@ -135,8 +129,7 @@ class TeacherModel extends BaseModel<Teacher> {
                 Icons.door_back_door_rounded,
                 isCurrent,
                 'Аудитория',
-                style,
-                onCurrent,
+                context,
                 SessionInfo.instance.scheduleService.changeModelToAuditory,
                 align: MainAxisAlignment.end
               ),

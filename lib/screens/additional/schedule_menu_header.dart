@@ -20,14 +20,8 @@ class ScheduleMenuHeader extends StatefulWidget{
 class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBindingObserver {
   bool _isSearchExpanded = false;
   late ColorScheme colors;
-  BorderRadius? radius;
+  BorderRadius radius = getAdjustedRadius(getRadiusByScreen(15), - 8);
 
-  @override void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      radius = _getRadius();
-    });
-  }
   @override
   Widget build(BuildContext context) {
     colors = Theme.of(context).colorScheme;
@@ -61,7 +55,7 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
                 Padding(
                   padding: EdgeInsetsGeometry.only(bottom: 1),
                   child: WheelPickerV2<DateTime>(
-                    borderRadius: radius?.bottomLeft.x ?? 13 - 1,
+                    borderRadius: getAdjustedRadius(radius, 1),
                     textScale: 0.8,
                     initialValue: date ?? model.object.groupedRawLessons.keys.first,
                     values: model.object.groupedRawLessons.keys.toList(),
@@ -126,20 +120,4 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
     },
     objects: SessionInfo.instance.scheduleService.objects,
   );
-  
-  BorderRadius? _getRadius(){
-    final res = getScreenRadii();
-    if (res == null) return null;
-    final menuBaseRadius = 15.0 - 8.0;
-    final topLeft = ((res['topLeft'] as double?) ?? 15.0) - 8.0;
-    final topRight = ((res['topRight'] as double?) ?? 15.0) - 8.0;
-    final bottomLeft = ((res['bottomLeft'] as double?) ?? 15.0) - 8.0;
-    final bottomRight = ((res['bottomRight'] as double?) ?? 15.0) - 8.0;
-    return BorderRadius.only(
-      topLeft: Radius.circular(topLeft >= 0.0 ? topLeft : menuBaseRadius),
-      topRight: Radius.circular(topRight >= 0.0 ? topRight : menuBaseRadius),
-      bottomLeft: Radius.circular(bottomLeft >= 0.0 ? bottomLeft : menuBaseRadius),
-      bottomRight: Radius.circular(bottomRight >= 0.0 ? bottomRight : menuBaseRadius),
-    );
-  }
 }

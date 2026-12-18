@@ -135,7 +135,7 @@ class MainApp extends StatelessWidget {
       scaffoldMessengerKey: scaffoldMessengerKey,
       title: 'ТКТТС Расписание',
       debugShowCheckedModeBanner: false,
-      theme: AppThemes.themes[AppThemeType.light],
+      theme: AppThemes().themes[AppThemeType.blueLight],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       supportedLocales: const [
         Locale('ru', 'RU'),

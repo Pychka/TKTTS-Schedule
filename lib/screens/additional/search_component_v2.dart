@@ -138,7 +138,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
     final radius = isLast
       ? BorderRadius.vertical(bottom: const Radius.circular(20))
       : BorderRadius.zero;
-
+    final colors = Theme.of(popupContext).colorScheme;
     return InkWell(
       onTap: () {
         Navigator.pop(popupContext, value);
@@ -146,13 +146,13 @@ class SearchComponentV2State extends State<SearchComponentV2> {
       borderRadius: radius,
       child: Container(
         width: double.infinity,
-        color:  isSelected ? Color(0xB73FA2FF) : Colors.transparent,
+        color:  isSelected ? colors.primary : Colors.transparent,
         padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Text(
           title,
           textScaler: scaler,
           style: TextStyle(
-            color: const Color(0xFFFFFFFF),
+            color: colors.onPrimary,
             fontSize: scaler.scale(16),
             fontWeight: isSelected ? FontWeight.w900 : FontWeight.bold,
           ),

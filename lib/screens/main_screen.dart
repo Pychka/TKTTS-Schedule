@@ -251,6 +251,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    ThemeData theme = Theme.of(context);
+    ColorScheme colorScheme = theme.colorScheme;
     return PopScope(
       canPop: false, 
       onPopInvokedWithResult: (bool didPop, dynamic result) async {
@@ -289,56 +291,53 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           }
         }
       },
-      child: Container(
-        color: Color(0xFFFFFFFF),
-        child: SafeArea(
-          child: Scaffold(
-            backgroundColor: Color(0xFFFFFFFF), 
-            extendBody: true,
-            body: IndexedStack(
-              index: _currentIndex,
-              children: _screens,
-            ),
-            bottomNavigationBar: ListenableBuilder(
-              listenable: SessionInfo.instance,
-              builder:(context, child) {
-                final extraItems = SessionInfo.instance.appSettings.navItems;
-                currentNavItems = extraItems != null 
-                  ? [..._navItems, ...extraItems] 
-                  : _navItems;
-                return MenuComponent(
-                  navItems: currentNavItems,
-                  selectedIndex: _selectedNavIndex,
-                  onTap: (index) {
-                    final obj = currentNavItems[index];
-                    if(obj.obj == null){
-                      setState(() {
-                        _currentIndex = index;
-                        _selectedNavIndex = index;
-                      });
-                    }
-                    else{
-                      SessionInfo.instance.scheduleService.changeModel(obj.obj!, changeSelection: true);
-                      setState(() {
-                        _currentIndex = 0;
-                        _selectedNavIndex = index;
-                      });
-                    }
-                  },
-                  onReTap: (index) async {
-                    final item = currentNavItems[index];
-
-                    if (index == 0 || item.obj != null) {
-                      if (_scrollScheduleToTop()) return;
-
-                      await SessionInfo.instance.scheduleService.updateSchedule();
-                    }
-                  },
-                );
-              },
-            )
+      child: SafeArea(
+        child: Scaffold(
+          backgroundColor: colorScheme.surface, 
+          extendBody: true,
+          body: IndexedStack(
+            index: _currentIndex,
+            children: _screens,
           ),
-        )
+          bottomNavigationBar: ListenableBuilder(
+            listenable: SessionInfo.instance,
+            builder:(context, child) {
+              final extraItems = SessionInfo.instance.appSettings.navItems;
+              currentNavItems = extraItems != null 
+                ? [..._navItems, ...extraItems] 
+                : _navItems;
+              return MenuComponent(
+                navItems: currentNavItems,
+                selectedIndex: _selectedNavIndex,
+                onTap: (index) {
+                  final obj = currentNavItems[index];
+                  if(obj.obj == null){
+                    setState(() {
+                      _currentIndex = index;
+                      _selectedNavIndex = index;
+                    });
+                  }
+                  else{
+                    SessionInfo.instance.scheduleService.changeModel(obj.obj!, changeSelection: true);
+                    setState(() {
+                      _currentIndex = 0;
+                      _selectedNavIndex = index;
+                    });
+                  }
+                },
+                onReTap: (index) async {
+                  final item = currentNavItems[index];
+
+                  if (index == 0 || item.obj != null) {
+                    if (_scrollScheduleToTop()) return;
+
+                    await SessionInfo.instance.scheduleService.updateSchedule();
+                  }
+                },
+              );
+            },
+          )
+        ),
       )
     );
     

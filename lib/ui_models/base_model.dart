@@ -69,8 +69,7 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
   Widget getFooter(
     LessonsModel lesson,
     bool isCurrent,
-    TextStyle style,
-    Color onCurrent
+    BuildContext context
   ){
     return Text('Заглушка');
   }
@@ -80,8 +79,7 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
     IconData icon,
     bool isCurrent,
     String semanticLabelIcon,
-    TextStyle style,
-    Color onCurrent,
+    BuildContext context,
     Future<dynamic> Function({required int id, bool changeSelection}) changeModel,
     {
       MainAxisAlignment align = MainAxisAlignment.start
@@ -89,6 +87,9 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
   ){
     if(object.id == -1) return SizedBox.shrink();
 
+    final theme = Theme.of(context);
+    final style = theme.textTheme.bodyMedium;
+    final onCurrent = theme.colorScheme.onPrimary;
     final buttonStyle = TextButton.styleFrom(
       alignment: Alignment.centerLeft,
       shape: RoundedRectangleBorder(
@@ -108,10 +109,14 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
           mainAxisSize: MainAxisSize.min,
           spacing: 5,
           children: [
-            Icon(
-              icon,
-              color: isCurrent ? onCurrent : Colors.black87,
-              semanticLabel: semanticLabelIcon,
+            IconTheme(
+              data: theme.iconTheme.copyWith(
+                color: isCurrent ? onCurrent : null,
+              ),
+              child: Icon(
+                icon,
+                semanticLabel: semanticLabelIcon,
+              ),
             ),
             Flexible(
               child: Text(
@@ -120,7 +125,7 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
                 overflow: TextOverflow.ellipsis,
                 textScaler: scaler,
                 maxLines: 2, 
-                style: style.copyWith(
+                style: style?.copyWith(
                   color: isCurrent ? onCurrent : null,
                 ),
               ),

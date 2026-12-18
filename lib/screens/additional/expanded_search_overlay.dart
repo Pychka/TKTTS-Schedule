@@ -62,14 +62,15 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    colors = theme.colorScheme;
     final scaler = TextScaler.linear(widget.textScale);
     final textStyle = TextStyle(
       color: colors.onPrimary,
       fontWeight: FontWeight.w900,
       fontSize: scaler.scale(18),
     );
-    final secondIconButtonStyle = Theme.of(context).iconButtonTheme.style!.copyWith(backgroundColor: const WidgetStatePropertyAll<Color>(Color(0x254A5E72)));
+    final secondIconButtonStyle = theme.iconButtonTheme.style!.copyWith(backgroundColor: const WidgetStatePropertyAll<Color>(Color(0x254A5E72)));
     return Stack(
       children: [
         Positioned(
@@ -185,7 +186,7 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                                         ),
                                         contentPadding: EdgeInsetsDirectional.only(start: 16.0, end: 5),
                                         trailing: IconButton(
-                                          iconSize: scaler.scale(18),
+                                          iconSize: scaler.scale(20),
                                           onPressed: () async {
                                             await SessionInfo.instance.userInfo.addFavorite(group);
                                             if (mounted) {
@@ -195,6 +196,10 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                                           },
                                           tooltip: 'Добавить в избранное',
                                           icon: _getFavoriteIcon(group),
+                                          style: theme.iconButtonTheme.style?.copyWith(
+                                            backgroundColor: const WidgetStatePropertyAll<Color>(Color(0x00FFFFFF)),
+                                            overlayColor: const WidgetStatePropertyAll<Color>(Color(0x00FFFFFF)),
+                                          ),
                                         ),
                                         onTap: () async {
                                           _close();
