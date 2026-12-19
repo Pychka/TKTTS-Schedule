@@ -1,12 +1,13 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart'; // Проверь свой импорт material_ui
+import 'package:tktts_schedule/theme_context_ext.dart';
 import 'package:tktts_schedule/ui_models/lessons_model.dart';
 
-class LessonCard extends StatelessWidget {
+class LessonCard extends StatefulWidget {
   final LessonsModel lesson;
   final bool isCurrent;
   final double width;
   final TextScaler scaler;
-  final Widget footer;
+  final Widget Function(LessonsModel, bool) footerBuilder;
   final bool showAdditionalInfo;
   final BorderRadius radius;
 
@@ -16,31 +17,47 @@ class LessonCard extends StatelessWidget {
     required this.isCurrent,
     required this.width,
     required this.scaler,
-    required this.footer,
+    required this.footerBuilder,
     required this.radius,
-    this.showAdditionalInfo = true
+    this.showAdditionalInfo = true,
   });
+
+  @override
+  State<LessonCard> createState() => _LessonCardState();
+}
+
+class _LessonCardState extends State<LessonCard> {
+  bool _isSelected = false;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final textColor = (isCurrent && showAdditionalInfo) ? colors.onPrimary : null;
-    
+    final isHighlighted = (widget.isCurrent || _isSelected) && widget.showAdditionalInfo;
+    final textColor = isHighlighted ? colors.onPrimary : null;
     return SizedBox(
-      width: width,
+      width: widget.width,
       child: Card(
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: radius),
+        shape: RoundedRectangleBorder(borderRadius: widget.radius),
         clipBehavior: Clip.antiAlias,
-        color: (isCurrent && showAdditionalInfo) ? const Color(0xFF9CCFFF) : Colors.transparent,
+        color: isHighlighted ? colors.primary : Colors.transparent,
         child: MergeSemantics(
           child: InkWell(
-            onTap: () {},
+            onTapDown: (details) {
+              setState(() {
+                _isSelected = true;
+              });
+            },
+            onTapUp: (details) {
+              setState(() {
+                _isSelected = false;
+              });
+            },
             
-            splashColor: const Color.fromARGB(122, 162, 209, 255),
-            highlightColor: const Color.fromARGB(158, 119, 187, 255),
+            splashColor: Colors.transparent,
+            highlightColor: colors.primary,
             child: Padding(
               padding: const EdgeInsets.all(10),
               child: Column(
@@ -62,15 +79,15 @@ class LessonCard extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  "${lesson.call.time} пара",
-                                  textScaler: scaler,
+                                  context.l10n.lessonNumber(widget.lesson.call.time),
+                                  textScaler: widget.scaler,
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     color: textColor,
                                   ),
                                 ),
                                 Text(
-                                  "${lesson.call.timeStart} - ${lesson.call.timeEnd}",
-                                  textScaler: scaler,
+                                  "${widget.lesson.call.timeStart} - ${widget.lesson.call.timeEnd}",
+                                  textScaler: widget.scaler,
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     color: textColor,
                                   ),
@@ -78,13 +95,13 @@ class LessonCard extends StatelessWidget {
                               ],
                             ),
                             Text(
-                              lesson.couple.subject,
-                              textScaler: scaler,
+                              widget.lesson.couple.subject,
+                              textScaler: widget.scaler,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: textColor,
                               ),
                             ),
-                            footer,
+                            widget.footerBuilder(widget.lesson, widget.isCurrent || _isSelected),
                           ],
                         ),
                       )

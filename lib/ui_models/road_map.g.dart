@@ -13,16 +13,32 @@ class RoadMapAdapter extends TypeAdapter<RoadMap> {
   @override
   RoadMap read(BinaryReader reader) {
     final numOfFields = reader.readByte();
-    final fields = <int, dynamic>{
-      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
+    dynamic field0, field1, field2, field3, field4, field5;
+    for (var i = 0; i < numOfFields; i++) {
+      switch (reader.readByte()) {
+        case 0:
+          field0 = reader.read();
+        case 1:
+          field1 = reader.read();
+        case 2:
+          field2 = reader.read();
+        case 3:
+          field3 = reader.read();
+        case 4:
+          field4 = reader.read();
+        case 5:
+          field5 = reader.read();
+        default:
+          reader.read();
+      }
+    }
     return RoadMap(
-      id: (fields[0] as num).toInt(),
-      type: fields[1] as ModelType,
-      showType: fields[3] == null ? ShowType.today : fields[3] as ShowType,
-      previous: fields[2] as RoadMap?,
-      selectedDate: fields[4] as DateTime?,
-      name: fields[5] as String?,
+      id: (field0 as num).toInt(),
+      type: field1 as ModelType,
+      showType: field3 == null ? ShowType.today : field3 as ShowType,
+      previous: field2 as RoadMap?,
+      selectedDate: field4 as DateTime?,
+      name: field5 as String?,
     );
   }
 

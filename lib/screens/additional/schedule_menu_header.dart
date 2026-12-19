@@ -5,6 +5,7 @@ import 'package:tktts_schedule/screens/additional/glass_container.dart';
 import 'package:tktts_schedule/screens/additional/search_component_v2.dart';
 import 'package:tktts_schedule/screens/additional/wheel_picker_v2.dart';
 import 'package:tktts_schedule/session_info.dart';
+import 'package:tktts_schedule/theme_context_ext.dart';
 import 'package:tktts_schedule/ui_models/receipt_type.dart';
 import 'package:tktts_schedule/ui_models/show_type.dart';
 
@@ -20,12 +21,12 @@ class ScheduleMenuHeader extends StatefulWidget{
 class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBindingObserver {
   bool _isSearchExpanded = false;
   late ColorScheme colors;
-  BorderRadius radius = getAdjustedRadius(getRadiusByScreen(15), - 8);
 
   @override
   Widget build(BuildContext context) {
+    final radius = getRadiusByScreen(15);
     colors = Theme.of(context).colorScheme;
-    final searchBar = getSearch();
+    final searchBar = getSearch(radius);
     final bottomContent = AnimatedSize(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeInOut,
@@ -53,14 +54,13 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
                   height: 1.6,
                 ),
                 Padding(
-                  padding: EdgeInsetsGeometry.only(bottom: 1),
+                  padding: EdgeInsetsGeometry.only(bottom: 2),
                   child: WheelPickerV2<DateTime>(
-                    borderRadius: getAdjustedRadius(radius, 1),
-                    textScale: 0.8,
+                    borderRadius: getAdjustedRadius(radius, -2),
+                    textScale: 1,
                     initialValue: date ?? model.object.groupedRawLessons.keys.first,
                     values: model.object.groupedRawLessons.keys.toList(),
                     fontSize: 20,
-                    baseTextColor: colors.onPrimary,
                     onChanged: (value) {
                       SessionInfo.instance.scheduleService.selectedDate = value;
                     },
@@ -70,18 +70,18 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
               ],
               if(model.receiptType == ReceiptType.db) ...[
                 Divider(
-                  color: Color(0xFFFFFFFF),
+                  color: colors.onSurfaceVariant,
                   thickness: 0.8,
                   height: 1.6,
                 ),
                 Padding(
                   padding: EdgeInsetsGeometry.symmetric(vertical: 4),
                   child: Text(
-                    'Расписание актуально с ${DateFormat('dd.MM.yyyy HH:mm').format(model.object.scheduleObject.updatedAt)}',
+                    context.l10n.lastUpdated(DateFormat('dd.MM.yyyy HH:mm').format(model.object.scheduleObject.updatedAt)),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFFFFFFFF)
+                      color: colors.onSurfaceVariant
                     ),
                   ),
                 )
@@ -111,13 +111,14 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
     );
   }
 
-  SearchComponentV2 getSearch() => SearchComponentV2(
+  SearchComponentV2 getSearch(BorderRadius radius) => SearchComponentV2(
     isExpanded: _isSearchExpanded,
     onExpandedChanged: (expanded) {
       setState(() {
         _isSearchExpanded = expanded;
       });
     },
+    containerRadius: radius,
     objects: SessionInfo.instance.scheduleService.objects,
   );
 }

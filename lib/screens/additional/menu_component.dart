@@ -52,10 +52,15 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
   @override
   void didUpdateWidget(covariant MenuComponent oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.navItems.length != widget.navItems.length) {
+    final isItemsChanged = oldWidget.navItems.length != widget.navItems.length ||
+      !oldWidget.navItems.asMap().entries.every(
+        (e) => e.value.title == widget.navItems[e.key].title,
+      );
+
+    if (isItemsChanged) {
       setState(() {
         items = List.from(widget.navItems);
-        
+
         if (_selectedIndex >= items.length) {
           _selectedIndex = 0;
         }
@@ -91,28 +96,29 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
       child: Container(
         margin: EdgeInsets.all(8.0),
         child: GlassContainer(
-            borderRadius: menuBorderRadius,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                itemWidth = getSize(50, constraints.maxWidth, space: widget.spacing);
-                return AnimatedSize(
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeInOut,
-                  child: Listener(
-                    onPointerSignal: (pointerSignal) {
-                      if (pointerSignal is PointerScrollEvent && _scrollController.hasClients) {
-                        final delta = pointerSignal.scrollDelta.dy != 0
-                            ? pointerSignal.scrollDelta.dy
-                            : pointerSignal.scrollDelta.dx;
+          borderRadius: menuBorderRadius,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              itemWidth = getSize(50, constraints.maxWidth, space: widget.spacing);
+              return AnimatedSize(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeInOut,
+                child: Listener(
+                  onPointerSignal: (pointerSignal) {
+                    if (pointerSignal is PointerScrollEvent && _scrollController.hasClients) {
+                      final delta = pointerSignal.scrollDelta.dy != 0
+                          ? pointerSignal.scrollDelta.dy
+                          : pointerSignal.scrollDelta.dx;
 
-                        final targetOffset = (_scrollController.offset + delta).clamp(
-                          _scrollController.position.minScrollExtent,
-                          _scrollController.position.maxScrollExtent,
-                        );
+                      final targetOffset = (_scrollController.offset + delta).clamp(
+                        _scrollController.position.minScrollExtent,
+                        _scrollController.position.maxScrollExtent,
+                      );
 
-                        _scrollController.jumpTo(targetOffset);
-                      }
-                    },
+                      _scrollController.jumpTo(targetOffset);
+                    }
+                  },
+                  child: IntrinsicWidth(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.end,
@@ -123,225 +129,227 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
                         ),
                         Flexible(
                           child: SingleChildScrollView(
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                          controller: _scrollController,
-                          scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
-                          child: ListenableBuilder(
-                            listenable: Listenable.merge([
-                              SessionInfo.instance.appSettings.bottomNavStretchNotifier,
-                              SessionInfo.instance.appSettings.bottomNavContentAligmentNotifier,
-                            ]),
-                            builder: (context, child) {
-                              final stretch = SessionInfo.instance.appSettings.bottomNavStretchNotifier.value;
-                              final aligment = SessionInfo.instance.appSettings.bottomNavContentAligmentNotifier.value;
-                              final availableWidth = (constraints.maxWidth - 8.0).clamp(0.0, double.infinity);
-                              final contentWidth = items.length * itemWidth + (items.length - 1) * widget.spacing;
+                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                            controller: _scrollController,
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            child: ListenableBuilder(
+                              listenable: Listenable.merge([
+                                SessionInfo.instance.appSettings.bottomNavStretchNotifier,
+                                SessionInfo.instance.appSettings.bottomNavContentAligmentNotifier,
+                              ]),
+                              builder: (context, child) {
+                                final stretch = SessionInfo.instance.appSettings.bottomNavStretchNotifier.value;
+                                final aligment = SessionInfo.instance.appSettings.bottomNavContentAligmentNotifier.value;
+                                final availableWidth = (constraints.maxWidth - 8.0).clamp(0.0, double.infinity);
+                                final contentWidth = items.length * itemWidth + (items.length - 1) * widget.spacing;
 
-                              final targetWidth = stretch == MainAxisSize.max
-                                  ? (availableWidth > contentWidth ? availableWidth : contentWidth)
-                                  : contentWidth;
-                              final itemsLengthChanged = _lastItemsLength != null && _lastItemsLength != items.length;
-                              _lastItemsLength = items.length;
+                                final targetWidth = stretch == MainAxisSize.max
+                                    ? (availableWidth > contentWidth ? availableWidth : contentWidth)
+                                    : contentWidth;
+                                final itemsLengthChanged = _lastItemsLength != null && _lastItemsLength != items.length;
+                                _lastItemsLength = items.length;
 
-                              final isLayoutChanged =
-                                  (_lastAlignment != null && _lastAlignment != aligment) ||
-                                  (_lastStretch != null && _lastStretch != stretch);
+                                final isLayoutChanged =
+                                    (_lastAlignment != null && _lastAlignment != aligment) ||
+                                    (_lastStretch != null && _lastStretch != stretch);
 
-                              _lastAlignment = aligment;
-                              _lastStretch = stretch;
-                              return SizedBox (
-                                width: targetWidth,
-                                child: Stack(
-                                  children: [
-                                    AnimatedPositioned(
-                                      duration: (isLayoutChanged || itemsLengthChanged) ? Duration.zero : const Duration(milliseconds: 400),
-                                      curve: Curves.easeOutCubic,
-                                      left: _calculatePillLeft(availableWidth),
-                                      top: 0,
-                                      bottom: 0,
-                                      width: itemWidth,
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          color: colors.primary,
-                                          borderRadius: buttonBorderRadius,
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: Color(0x20000000),
-                                              blurRadius: 8,
-                                              offset: Offset(0, 2),
-                                              blurStyle: BlurStyle.outer,
-                                            ),
-                                          ],
+                                _lastAlignment = aligment;
+                                _lastStretch = stretch;
+                                return SizedBox (
+                                  width: targetWidth,
+                                  child: Stack(
+                                    children: [
+                                      AnimatedPositioned(
+                                        duration: (isLayoutChanged || itemsLengthChanged) ? Duration.zero : const Duration(milliseconds: 400),
+                                        curve: Curves.easeOutCubic,
+                                        left: _calculatePillLeft(availableWidth),
+                                        top: 0,
+                                        bottom: 0,
+                                        width: itemWidth,
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color: colors.primary,
+                                            borderRadius: buttonBorderRadius,
+                                            boxShadow: const [
+                                              BoxShadow(
+                                                color: Color(0x20000000),
+                                                blurRadius: 8,
+                                                offset: Offset(0, 2),
+                                                blurStyle: BlurStyle.outer,
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    DragTarget<int>(
-                                      onWillAcceptWithDetails: (details) {
-                                        return details.data != 0;
-                                      },
-                                      onAcceptWithDetails: (details) async {
-                                        final int oldIndex = details.data;
-                                        final renderBox = _rowKey.currentContext?.findRenderObject() as RenderBox?;
-                                        if (renderBox == null) return;
+                                      DragTarget<int>(
+                                        onWillAcceptWithDetails: (details) {
+                                          return details.data != 0;
+                                        },
+                                        onAcceptWithDetails: (details) async {
+                                          final int oldIndex = details.data;
+                                          final renderBox = _rowKey.currentContext?.findRenderObject() as RenderBox?;
+                                          if (renderBox == null) return;
 
-                                        final localPosition = renderBox.globalToLocal(details.offset);
-                                        final slotWidth = itemWidth + widget.spacing;
+                                          final localPosition = renderBox.globalToLocal(details.offset);
+                                          final slotWidth = itemWidth + widget.spacing;
 
-                                        final totalContentWidth = items.length * itemWidth + (items.length - 1) * widget.spacing;
+                                          final totalContentWidth = items.length * itemWidth + (items.length - 1) * widget.spacing;
 
-                                        double startOffset = 0.0;
-                                        if (renderBox.size.width > totalContentWidth) {
-                                          if (aligment == MainAxisAlignment.center) {
-                                            startOffset = (renderBox.size.width - totalContentWidth) / 2;
-                                          } else if (aligment == MainAxisAlignment.end) {
-                                            startOffset = renderBox.size.width - totalContentWidth;
-                                          }
-                                        }
-
-                                        final centerDx = localPosition.dx + (itemWidth / 2) - startOffset;
-                                        final rawIndex = (centerDx / slotWidth).floor();
-
-                                        final maxIndex = (items.length - 1).clamp(3, items.length);
-                                        final int newIndex = rawIndex.clamp(3, maxIndex);
-
-                                        if (oldIndex != newIndex) {
-                                          setState(() {
-                                            final item = items.removeAt(oldIndex);
-                                            items.insert(newIndex, item);
-
-                                            if (_selectedIndex == oldIndex) {
-                                              _selectedIndex = newIndex;
-                                            } else if (oldIndex < _selectedIndex && newIndex >= _selectedIndex) {
-                                              _selectedIndex--;
-                                            } else if (oldIndex > _selectedIndex && newIndex <= _selectedIndex) {
-                                              _selectedIndex++;
+                                          double startOffset = 0.0;
+                                          if (renderBox.size.width > totalContentWidth) {
+                                            if (aligment == MainAxisAlignment.center) {
+                                              startOffset = (renderBox.size.width - totalContentWidth) / 2;
+                                            } else if (aligment == MainAxisAlignment.end) {
+                                              startOffset = renderBox.size.width - totalContentWidth;
                                             }
-                                          });
+                                          }
 
-                                          SessionInfo.instance.moveNavItem(oldIndex - 3, newIndex - 3);
-                                          await StorageService.instance.saveAppSettings(SessionInfo.instance.appSettings);
-                                          
-                                        }
-                                      },
-                                      builder: (context, candidateData, rejectedData) {
-                                        return Row(
-                                          key: _rowKey,
-                                          mainAxisAlignment: aligment,
-                                          mainAxisSize: stretch,
-                                          spacing: widget.spacing,
-                                          children: List.generate(
-                                            items.length,
-                                            (index) {
-                                              final item = items[index];
-                                              final isSelected = _selectedIndex == index;
-                                              final text = item.obj?.name ?? item.title;
-                                              final isCustom = index >= 3;
+                                          final centerDx = localPosition.dx + (itemWidth / 2) - startOffset;
+                                          final rawIndex = (centerDx / slotWidth).floor();
+
+                                          final maxIndex = (items.length - 1).clamp(3, items.length);
+                                          final int newIndex = rawIndex.clamp(3, maxIndex);
+
+                                          if (oldIndex != newIndex) {
+                                            setState(() {
+                                              final item = items.removeAt(oldIndex);
+                                              items.insert(newIndex, item);
+
+                                              if (_selectedIndex == oldIndex) {
+                                                _selectedIndex = newIndex;
+                                              } else if (oldIndex < _selectedIndex && newIndex >= _selectedIndex) {
+                                                _selectedIndex--;
+                                              } else if (oldIndex > _selectedIndex && newIndex <= _selectedIndex) {
+                                                _selectedIndex++;
+                                              }
+                                            });
+
+                                            SessionInfo.instance.moveNavItem(oldIndex - 3, newIndex - 3);
+                                            await StorageService.instance.saveAppSettings(SessionInfo.instance.appSettings);
+                                            
+                                          }
+                                        },
+                                        builder: (context, candidateData, rejectedData) {
+                                          return Row(
+                                            key: _rowKey,
+                                            mainAxisAlignment: aligment,
+                                            mainAxisSize: stretch,
+                                            spacing: widget.spacing,
+                                            children: List.generate(
+                                              items.length,
+                                              (index) {
+                                                final item = items[index];
+                                                final isSelected = _selectedIndex == index;
+                                                final text = item.obj?.name ?? item.title;
+                                                final isCustom = index >= 3;
 
 
-                                              Widget buttonContent = getButtonContext(
-                                                isSelected,
-                                                text,
-                                                item,
-                                                buttonBorderRadius
-                                              );
-
-
-                                              if (isCustom) {
-                                                final itemCard = getButtonContext(
-                                                  true,
+                                                Widget buttonContent = getButtonContext(
+                                                  isSelected,
                                                   text,
                                                   item,
                                                   buttonBorderRadius,
                                                   index: index
                                                 );
-                                                return LongPressDraggable<int>(
-                                                  data: index,
-                                                  feedback: Card(
-                                                    shape: RoundedRectangleBorder(borderRadius: buttonBorderRadius),
-                                                    color: Color(0xD22E9AFF),
-                                                    child: Opacity(
-                                                      opacity: 0.8,
-                                                      child: SizedBox(
-                                                        width: itemWidth,
-                                                        child: itemCard
+
+
+                                                if (isCustom) {
+                                                  final itemCard = getButtonContext(
+                                                    true,
+                                                    text,
+                                                    item,
+                                                    buttonBorderRadius,
+                                                    index: index
+                                                  );
+                                                  return LongPressDraggable<int>(
+                                                    data: index,
+                                                    feedback: Card(
+                                                      shape: RoundedRectangleBorder(borderRadius: buttonBorderRadius),
+                                                      color: colors.primary,
+                                                      child: Opacity(
+                                                        opacity: 0.8,
+                                                        child: SizedBox(
+                                                          width: itemWidth,
+                                                          child: itemCard
+                                                        ),
                                                       ),
                                                     ),
-                                                  ),
-                                                  childWhenDragging: itemCard,
-                                                  onDragStarted: () {
-                                                    setState(() {
-                                                      _draggingIndex = index;
-                                                    });
-                                                  },
-                                                  onDragEnd: (details) {
-                                                    setState(() {
-                                                      _draggingIndex = null;
-                                                    });
-                                                  },
-                                                  onDragCompleted: () {
-                                                    setState(() {
-                                                      _draggingIndex = null;
-                                                    });
-                                                  },
-                                                  child: MouseRegion(
-                                                    cursor: SystemMouseCursors.click,
-                                                    child: GestureDetector(
-                                                      onTap: () {
-                                                        if(_selectedIndex == index){
-                                                          widget.onReTap(index);
-                                                          return;
-                                                        }
+                                                    childWhenDragging: itemCard,
+                                                    onDragStarted: () {
+                                                      setState(() {
+                                                        _draggingIndex = index;
+                                                      });
+                                                    },
+                                                    onDragEnd: (details) {
+                                                      setState(() {
+                                                        _draggingIndex = null;
+                                                      });
+                                                    },
+                                                    onDragCompleted: () {
+                                                      setState(() {
+                                                        _draggingIndex = null;
+                                                      });
+                                                    },
+                                                    child: MouseRegion(
+                                                      cursor: SystemMouseCursors.click,
+                                                      child: GestureDetector(
+                                                        onTap: () {
+                                                          if(_selectedIndex == index){
+                                                            widget.onReTap(index);
+                                                            return;
+                                                          }
 
-                                                        setState(() {
-                                                          _selectedIndex = index;
-                                                        });
-                                                        _scrollToSelected();
-                                                        widget.onTap(index);
-                                                      },
-                                                      onSecondaryTapDown: (details) => _showContextMenu(context, details.globalPosition, index),
-                                                      child: buttonContent,
+                                                          setState(() {
+                                                            _selectedIndex = index;
+                                                          });
+                                                          _scrollToSelected();
+                                                          widget.onTap(index);
+                                                        },
+                                                        onSecondaryTapDown: (details) => _showContextMenu(context, details.globalPosition, index),
+                                                        child: buttonContent,
+                                                      ),
                                                     ),
+                                                  );
+                                                }
+
+                                                return MouseRegion(
+                                                  cursor: SystemMouseCursors.click,
+                                                  child: GestureDetector(
+                                                    onTap: () {
+                                                      if(_selectedIndex == index){
+                                                        widget.onReTap(index);
+                                                        return;
+                                                      }
+
+                                                      setState(() {
+                                                        _selectedIndex = index;
+                                                      });
+                                                      _scrollToSelected();
+                                                      widget.onTap(index);
+                                                    },
+                                                    child: buttonContent,
                                                   ),
                                                 );
-                                              }
-
-                                              return MouseRegion(
-                                                cursor: SystemMouseCursors.click,
-                                                child: GestureDetector(
-                                                  onTap: () {
-                                                    if(_selectedIndex == index){
-                                                      widget.onReTap(index);
-                                                      return;
-                                                    }
-
-                                                    setState(() {
-                                                      _selectedIndex = index;
-                                                    });
-                                                    _scrollToSelected();
-                                                    widget.onTap(index);
-                                                  },
-                                                  child: buttonContent,
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                        );
-                                      }
-                                    )
-                                  ],
-                                )
-                              );
-                            }
-                          )
-                      ),
+                                              },
+                                            ),
+                                          );
+                                        }
+                                      )
+                                    ],
+                                  )
+                                );
+                              }
+                            )
+                          ),
                         ),
                       ],
                     )
                   )
-                );
-              }
-            )
+                )
+              );
+            }
+          )
         )
       ),
     );
@@ -360,46 +368,49 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
           width: 0,
           color: Colors.transparent,
         ),
-        color: _draggingIndex == null ? Colors.transparent : _draggingIndex == index ? Color(0xB3FFFFFF) : Color(0xFFFFFFFF),
+        color: (index < 3 || _draggingIndex == null) ? Colors.transparent : _draggingIndex == index ? colors.surfaceContainerHighest : colors.primaryContainer,
         borderRadius: buttonBorderRadius,
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Icon(
-            isSelected ? item.activeIcon : item.baseIcon,
-            color: isSelected && _draggingIndex == null
-                ? const Color(0xFFFFFFFF)
-                : const Color(0xFF576780),
-            size: textScaler.scale(isSelected ? 25 : 22),
-            shadows: [
-              if(isSelected && _draggingIndex == null)
-                Shadow(
-                  offset: Offset(0, 1.5),
-                  blurRadius: 1.5,
-                  color: const Color(0xDC126CC0),
+      child: Opacity(
+        opacity: _draggingIndex == index ? 0.5 : 1,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Icon(
+              isSelected ? item.activeIcon : item.baseIcon,
+              color: isSelected && _draggingIndex == null
+                  ? colors.onPrimary
+                  : colors.onSurface,
+              size: textScaler.scale(isSelected ? 25 : 22),
+              shadows: [
+                if(isSelected && _draggingIndex == null)
+                  Shadow(
+                    offset: Offset(0, 1.5),
+                    blurRadius: 1.5,
+                    color: const Color(0xDC126CC0),
+                  ),
+              ],
+              semanticLabel: item.tooltip
+            ),
+            if(text != null)
+              Text(
+                text,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                textScaler: textScaler,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  height: 1.0,
+                  color: isSelected && _draggingIndex == null
+                    ? colors.onPrimary
+                    : colors.onSurface,
+                  fontSize: isSelected ? 11 : 10,
+                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                 ),
-            ],
-            semanticLabel: item.tooltip
-          ),
-          if(text != null)
-            Text(
-              text,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              textScaler: textScaler,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                height: 1.0,
-                color: isSelected && _draggingIndex == null
-                    ? const Color(0xFFFFFFFF)
-                    : const Color(0xFF576780),
-                fontSize: isSelected ? 11 : 10,
-                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-              ),
-            ),  
-        ],
+              ),  
+          ],
+        ),
       )
     );
   }
@@ -437,18 +448,31 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
               thickness: 1,
               height: 1.5,
             );
-            final trash = Container(
-              width: 48,
-              height: textScaler.scale(48),
-              margin: EdgeInsets.only(right: 4, top: 4),
-              decoration: BoxDecoration(
-                color: isHovering ? Colors.redAccent : const Color(0xCCFF0000),
-                borderRadius: buttonBorderRadius,
-              ),
-              child: Icon(
-                Icons.delete_outline_rounded,
-                color: colors.onPrimary,
-                semanticLabel: 'Удалить вкладку',
+            final double minSize = 42;
+            final trash = Padding(
+              padding: const EdgeInsets.only(right: 4, top: 4),
+              child: SizedBox(
+                height: textScaler.scale(42),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: Container(
+                    constraints: BoxConstraints(
+                      minWidth: minSize,
+                      minHeight: minSize,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: isHovering ? Colors.redAccent : const Color(0xCCFF0000),
+                      borderRadius: buttonBorderRadius,
+                    ),
+                    child: Icon(
+                      Icons.delete_outline_rounded,
+                      size: textScaler.scale(22),
+                      color: colors.onPrimary,
+                      semanticLabel: 'Удалить вкладку',
+                    ),
+                  ),
+                ),
               ),
             );
             return Column(
@@ -566,8 +590,8 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
     return InkWell(
         onTap: () => Navigator.pop(popupContext, value),
         borderRadius: radius,
-        splashColor: const Color.fromARGB(183, 133, 167, 199),
-        highlightColor: const Color(0xB73FA2FF),
+        splashColor: colors.primary.withAlpha(216),
+        highlightColor: colors.secondary.withAlpha(216),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

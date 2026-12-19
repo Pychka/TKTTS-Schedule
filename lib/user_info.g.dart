@@ -13,22 +13,53 @@ class UserInfoAdapter extends TypeAdapter<UserInfo> {
   @override
   UserInfo read(BinaryReader reader) {
     final numOfFields = reader.readByte();
-    final fields = <int, dynamic>{
-      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
+    dynamic field0,
+        field2,
+        field3,
+        field4,
+        field5,
+        field6,
+        field7,
+        field8,
+        field9,
+        field10;
+    for (var i = 0; i < numOfFields; i++) {
+      switch (reader.readByte()) {
+        case 0:
+          field0 = reader.read();
+        case 2:
+          field2 = reader.read();
+        case 3:
+          field3 = reader.read();
+        case 4:
+          field4 = reader.read();
+        case 5:
+          field5 = reader.read();
+        case 6:
+          field6 = reader.read();
+        case 7:
+          field7 = reader.read();
+        case 8:
+          field8 = reader.read();
+        case 9:
+          field9 = reader.read();
+        case 10:
+          field10 = reader.read();
+        default:
+          reader.read();
+      }
+    }
     return UserInfo()
-      ..coupleId = (fields[0] as num).toInt()
-      ..showType = fields[2] as ShowType
-      ..favoriteGroups = (fields[3] as Set).cast<int>()
-      ..favoriteTeachers = (fields[4] as Set).cast<int>()
-      ..favoriteAuditories = (fields[5] as Set).cast<int>()
-      ..trackedObject = fields[6] as TrackedObject?
-      ..saveRoadMap = fields[7] == null ? true : fields[7] as bool
-      ..roadMap = fields[8] as RoadMap?
-      ..lastSync = fields[9] as DateTime?
-      ..syncIntervalMinutes = fields[10] == null
-          ? 60
-          : (fields[10] as num).toInt();
+      ..coupleId = (field0 as num).toInt()
+      ..showType = field2 as ShowType
+      ..favoriteGroups = (field3 as Set).cast<int>()
+      ..favoriteTeachers = (field4 as Set).cast<int>()
+      ..favoriteAuditories = (field5 as Set).cast<int>()
+      ..trackedObject = field6 as TrackedObject?
+      ..saveRoadMap = field7 == null ? true : field7 as bool
+      ..roadMap = field8 as RoadMap?
+      ..lastSync = field9 as DateTime?
+      ..syncIntervalMinutes = field10 == null ? 60 : (field10 as num).toInt();
   }
 
   @override

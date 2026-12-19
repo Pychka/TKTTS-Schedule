@@ -13,12 +13,20 @@ class TrackedObjectAdapter extends TypeAdapter<TrackedObject> {
   @override
   TrackedObject read(BinaryReader reader) {
     final numOfFields = reader.readByte();
-    final fields = <int, dynamic>{
-      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
+    dynamic field0, field1;
+    for (var i = 0; i < numOfFields; i++) {
+      switch (reader.readByte()) {
+        case 0:
+          field0 = reader.read();
+        case 1:
+          field1 = reader.read();
+        default:
+          reader.read();
+      }
+    }
     return TrackedObject(
-      id: (fields[0] as num).toInt(),
-      type: fields[1] as ModelType,
+      id: (field0 as num).toInt(),
+      type: field1 as ModelType,
     );
   }
 

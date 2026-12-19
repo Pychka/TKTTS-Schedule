@@ -5,6 +5,7 @@
 import 'package:hive_ce/hive_ce.dart';
 import 'package:tktts_schedule/alignment_mini.dart';
 import 'package:tktts_schedule/app_settings.dart';
+import 'package:tktts_schedule/app_theme_type.dart';
 import 'package:tktts_schedule/nav_item.dart';
 import 'package:tktts_schedule/ui_models/model_type.dart';
 import 'package:tktts_schedule/ui_models/road_map.dart';
@@ -16,6 +17,7 @@ extension HiveRegistrar on HiveInterface {
   void registerAdapters() {
     registerAdapter(AlignmentMiniAdapter());
     registerAdapter(AppSettingsAdapter());
+    registerAdapter(AppThemeTypeAdapter());
     registerAdapter(ModelTypeAdapter());
     registerAdapter(NavItemAdapter());
     registerAdapter(RoadMapAdapter());
@@ -29,6 +31,7 @@ extension IsolatedHiveRegistrar on IsolatedHiveInterface {
   void registerAdapters() {
     registerAdapter(AlignmentMiniAdapter());
     registerAdapter(AppSettingsAdapter());
+    registerAdapter(AppThemeTypeAdapter());
     registerAdapter(ModelTypeAdapter());
     registerAdapter(NavItemAdapter());
     registerAdapter(RoadMapAdapter());

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:tktts_schedule/l10n/app_localizations.dart';
 import 'package:tktts_schedule/session_info.dart';
+import 'package:tktts_schedule/theme_context_ext.dart';
 
 class ProfileScreen extends StatefulWidget{
   const ProfileScreen({
@@ -25,6 +27,7 @@ class _ProfileScreenState extends State<ProfileScreen> with WidgetsBindingObserv
   @override
   Widget build(BuildContext context) {
     colors = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
@@ -34,28 +37,28 @@ class _ProfileScreenState extends State<ProfileScreen> with WidgetsBindingObserv
           spacing: 10,
           children: [
             getButton(
-              'Очистить настройки приложения',
+              l10n.clearAppSettings,
               Icons.settings_backup_restore,
               () async {
-                if(await getPermission('Вы точно хотите безвозвратно удалить настройки приложения?')){
+                if(await getPermission(l10n.confirmClearAppSettings, l10n)){
                   await SessionInfo.instance.clearAppSettings();
                 }
               }
             ),
             getButton(
-              'Очистить историю поиска',
+              l10n.clearSearchHistory,
               Icons.delete_sweep_outlined,
               () async {
-                if(await getPermission('Вы точно хотите безвозвратно удалить историю поиска?')){
+                if(await getPermission(l10n.confirmClearSearchHistory, l10n)){
                   await SessionInfo.instance.clearSearchHistory();
                 }
               }
             ),
             getButton(
-              'Очистить пользовательские настройки',
+              l10n.clearUserSettings,
               Icons.cleaning_services_outlined,
               () async {
-                if(await getPermission('Вы точно хотите безвозвратно удалить пользовательские настройки?')){
+                if(await getPermission(l10n.confirmClearUserSettings, l10n)){
                   await SessionInfo.instance.clearUserInfo();
                 }
               },
@@ -64,10 +67,10 @@ class _ProfileScreenState extends State<ProfileScreen> with WidgetsBindingObserv
               highlightColor: Colors.redAccent
             ),
             Text(
-              'Версия: $version',
+              l10n.version(version),
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.blueGrey
+                color: colors.onSurfaceVariant
               ),
             ),
           ],
@@ -84,7 +87,7 @@ class _ProfileScreenState extends State<ProfileScreen> with WidgetsBindingObserv
     });
   }
 
-  Future<bool> getPermission(String text) async {
+  Future<bool> getPermission(String text, AppLocalizations l10n) async {
     return await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -92,11 +95,11 @@ class _ProfileScreenState extends State<ProfileScreen> with WidgetsBindingObserv
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Нет'),
+            child: Text(l10n.no),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Да'),
+            child: Text(l10n.yes),
           ),
         ],
       ),
@@ -109,12 +112,14 @@ class _ProfileScreenState extends State<ProfileScreen> with WidgetsBindingObserv
     IconData icon,
     Function() action,
     {
-      Color? color = const Color(0xFFFFFFFF),
+      Color? color,
       Color? backgroundColor,
-      Color? highlightColor = const Color(0xFF458ED2),
+      Color? highlightColor,
     }
     ){
     backgroundColor ??= colors.primary;
+    highlightColor ??= colors.secondary;
+    color ??= colors.onPrimary;
     final textStyle = TextStyle(
       fontSize: scaler.scale(16),
       fontWeight: FontWeight.w500,
@@ -131,7 +136,11 @@ class _ProfileScreenState extends State<ProfileScreen> with WidgetsBindingObserv
         text,
         style: textStyle,
       ),
-      style: Theme.of(context).iconButtonTheme.style,
+      style: IconButton.styleFrom(
+        backgroundColor: backgroundColor,
+        highlightColor: highlightColor,
+        foregroundColor: color
+      ),
       onPressed: action,
     );
   }

@@ -1,12 +1,15 @@
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:tktts_schedule/get_screen_radii.dart';
+import 'package:tktts_schedule/l10n/app_localizations.dart';
 import 'package:tktts_schedule/logic/search/is_equals_strings.dart';
 import 'package:tktts_schedule/logic/search/split_and_clean.dart';
 import 'package:tktts_schedule/models/schedule_object.dart';
 import 'package:tktts_schedule/nav_item.dart';
 import 'package:tktts_schedule/screens/additional/glass_container.dart';
 import 'package:tktts_schedule/session_info.dart';
+import 'package:tktts_schedule/theme_context_ext.dart';
 import 'package:tktts_schedule/ui_models/road_map.dart';
 
 class ExpandedSearchOverlay extends StatefulWidget {
@@ -14,12 +17,14 @@ class ExpandedSearchOverlay extends StatefulWidget {
   final List<ScheduleObject> objects;
   final ValueChanged<bool> onExpandedChanged;
   final double textScale;
+  final BorderRadius containerRadius;
 
   const ExpandedSearchOverlay({
     required this.rect,
     required this.objects,
     required this.textScale,
     required this.onExpandedChanged,
+    required this.containerRadius,
     super.key,
   });
 
@@ -39,7 +44,8 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
   void initState() {
     super.initState();
     _focusNode.addListener(_onFocusChange);
-    objectsToShow = widget.objects;
+    objectsToShow = [...widget.objects]
+      ..sort(SessionInfo.instance.scheduleService.compareObjects);
     query = SessionInfo.instance.scheduleService.selectedObjectNotifier.value?.name ?? "";
     _searchController.text = query;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -70,7 +76,13 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
       fontWeight: FontWeight.w900,
       fontSize: scaler.scale(18),
     );
-    final secondIconButtonStyle = theme.iconButtonTheme.style!.copyWith(backgroundColor: const WidgetStatePropertyAll<Color>(Color(0x254A5E72)));
+    final secondIconButtonStyle = theme.iconButtonTheme.style!.copyWith(
+      backgroundColor: const WidgetStatePropertyAll<Color>(Color(0x254A5E72)),
+      shape: WidgetStatePropertyAll<OutlinedBorder>(
+        RoundedRectangleBorder(borderRadius: getAdjustedRadius(widget.containerRadius, -5))
+      ),
+    );
+    final l10n = context.l10n;
     return Stack(
       children: [
         Positioned(
@@ -96,7 +108,7 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                           cursorColor: colors.onPrimary,
                           decoration: InputDecoration(
                             contentPadding: EdgeInsets.only(left: 10),
-                            hintText: 'Выберите из списка...',
+                            hintText: l10n.searchHolder,
                             hintStyle: textStyle,
                             border: InputBorder.none,
                             isDense: true,
@@ -116,7 +128,7 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                               color: colors.onPrimary,
                               size: scaler.scale(24),
                             ),
-                            tooltip: 'Очистить поиск',
+                            tooltip: l10n.cleanSearch,
                             style: secondIconButtonStyle,
                             onPressed: () {
                               setState(() {
@@ -132,7 +144,7 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                             color: colors.onPrimary,
                             size: scaler.scale(24),
                           ),
-                          tooltip: 'Свернуть результаты поиска',
+                          tooltip: l10n.collapseSearchResult,
                           style: secondIconButtonStyle,
                           onPressed: () => _close(),
                         ),
@@ -154,7 +166,7 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                                 ? Padding(
                                     padding: EdgeInsets.all(16.0),
                                     child: Text(
-                                      'Ничего не найдено',
+                                      l10n.notFound,
                                       style: TextStyle(color: colors.onPrimary, fontSize: scaler.scale(16)),
                                     ),
                                   )
@@ -171,7 +183,7 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                                           cursor: SystemMouseCursors.click,
                                             child: GestureDetector(
                                               onLongPressStart: (details) => 
-                                                _showContextMenu(context, details.globalPosition, group)
+                                                _showContextMenu(context, details.globalPosition, group, l10n)
                                               ,
                                               child: Text(
                                                 group.name,
@@ -192,9 +204,8 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                                             if (mounted) {
                                               setState(() {});
                                             }
-                                            search();
                                           },
-                                          tooltip: 'Добавить в избранное',
+                                          tooltip: l10n.addToFavorite,
                                           icon: _getFavoriteIcon(group),
                                           style: theme.iconButtonTheme.style?.copyWith(
                                             backgroundColor: const WidgetStatePropertyAll<Color>(Color(0x00FFFFFF)),
@@ -306,9 +317,9 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
       }
     }
   }
-  Future<void> _showContextMenu(BuildContext context, Offset globalPosition, ScheduleObject scheduleObject) async {
+  Future<void> _showContextMenu(BuildContext context, Offset globalPosition, ScheduleObject scheduleObject, AppLocalizations l10n) async {
     final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
-    final navItems = SessionInfo.instance.appSettings.navItems;
+    List<NavItem>? navItems = SessionInfo.instance.appSettings.navItems;
     final modelType = scheduleObject.getModelType();
     final isPinned = navItems?.any(
         (el) => el.obj?.id == scheduleObject.id && el.obj?.type == modelType,
@@ -337,7 +348,7 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                     child: Text(
-                      'Действия',
+                      l10n.actions,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
@@ -349,7 +360,7 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                   _buildGlassContextItem(
                     popupContext,
                     isPinned ? 'unpin' : 'pin',
-                    isPinned ? 'Открепить' : 'Закрепить',
+                    isPinned ? l10n.unpin : l10n.pin,
                     icon: isPinned ? Symbols.keep_off_rounded : Symbols.keep_rounded,
                     textColor: isPinned ? Colors.redAccent : colors.onPrimary,
                     isLast: true,
@@ -361,7 +372,7 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
         ),
       ],
     );
-    if(navItems == null) return;
+    navItems ??= [];
     final navItem = navItems.firstWhereOrNull((x) => x.obj?.id == scheduleObject.id && x.obj?.type == modelType);
     if (result == 'pin' && mounted) {
       SessionInfo.instance.insert(
@@ -399,8 +410,8 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
     return InkWell(
         onTap: () => Navigator.pop(popupContext, value),
         borderRadius: radius,
-        splashColor: const Color.fromARGB(183, 133, 167, 199),
-        highlightColor: const Color(0xB73FA2FF),
+        splashColor: colors.primary.withAlpha(216),
+        highlightColor: colors.secondary.withAlpha(216),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -432,11 +443,11 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
 
   @override
   void dispose() {
+    SessionInfo.instance.scheduleService.selectedObjectNotifier.removeListener(_onExternalSelection);
+    SessionInfo.instance.scheduleService.currentModelNotifier.removeListener(_onModelChanged);
     _focusNode.removeListener(_onFocusChange);
     _focusNode.dispose();
     _searchController.dispose();
-    SessionInfo.instance.scheduleService.selectedObjectNotifier.removeListener(_onExternalSelection);
-    SessionInfo.instance.scheduleService.currentModelNotifier.removeListener(_onModelChanged);
     super.dispose();
   }
 }

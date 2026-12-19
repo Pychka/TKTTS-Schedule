@@ -13,13 +13,23 @@ class NavItemAdapter extends TypeAdapter<NavItem> {
   @override
   NavItem read(BinaryReader reader) {
     final numOfFields = reader.readByte();
-    final fields = <int, dynamic>{
-      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
+    dynamic field0, field1, field2;
+    for (var i = 0; i < numOfFields; i++) {
+      switch (reader.readByte()) {
+        case 0:
+          field0 = reader.read();
+        case 1:
+          field1 = reader.read();
+        case 2:
+          field2 = reader.read();
+        default:
+          reader.read();
+      }
+    }
     return NavItem(
-      baseIcon: fields[0] as IconData,
-      activeIcon: fields[1] as IconData,
-      obj: fields[2] as RoadMap?,
+      baseIcon: field0 as IconData,
+      activeIcon: field1 as IconData,
+      obj: field2 as RoadMap?,
     );
   }
 

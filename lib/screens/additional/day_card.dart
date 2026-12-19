@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
@@ -59,7 +57,7 @@ class DayCard extends StatelessWidget {
                 ]),
                 builder: (context, child) {
                   return Column(
-                    spacing: 10,
+                    spacing: 5,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
@@ -81,7 +79,8 @@ class DayCard extends StatelessWidget {
                                     context,
                                     from: showType == ShowType.today ? DateUtils.dateOnly(date) : date,
                                     singleDay: showType == ShowType.today,
-                                    radius: getAdjustedRadius(radius, -5.5)
+                                    radius: getAdjustedRadius(radius, -5.5),
+                                    fontColor: colorScheme.onSurface
                                   );
                                 }
                               ),
@@ -136,7 +135,7 @@ class DayCard extends StatelessWidget {
                               isCurrent: isCurrent,
                               width: isLastInIncompleteRow ? double.infinity : actualLessonWidth,
                               scaler: scaler,
-                              footer: footerBuilder(lesson, isCurrent),
+                              footerBuilder: footerBuilder,
                               showAdditionalInfo: showAdditionalInfo,
                               radius: radius,
                             );

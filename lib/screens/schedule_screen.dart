@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
+import 'package:tktts_schedule/l10n/app_localizations.dart';
 import 'package:tktts_schedule/models/schedule_object.dart';
 import 'package:tktts_schedule/screens/additional/model_card.dart';
 import 'package:tktts_schedule/screens/additional/schedule_menu_header.dart';
 import 'package:tktts_schedule/session_info.dart';
+import 'package:tktts_schedule/theme_context_ext.dart';
 import 'package:tktts_schedule/ui_models/receipt_type.dart';
 import 'package:tktts_schedule/ui_models/show_type.dart';
 
@@ -21,39 +23,13 @@ class ScheduleScreen extends StatefulWidget{
 class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObserver {
   late Future _data;
   final ValueNotifier<bool> isLoadingNotifier = ValueNotifier<bool>(false);
+  int _activeLoads = 0;
 
   @override
   void initState() {
     super.initState();
     SessionInfo.instance.scheduleService.onChangeModel = _changeModel;
-    _data = SessionInfo.instance.scheduleService.uploadScheduleSearch(
-      (object) async {
-        SessionInfo.instance.scheduleService.selectedObject = object;
-        isLoadingNotifier.value = true;
-        
-        try {
-          await SessionInfo.instance.scheduleService.uploadSchedule();
-        
-          if (mounted) {
-            SessionInfo.instance.scheduleService.selectedObjectNotifier.value = object;
-            isLoadingNotifier.value = false;
-          }
-        } catch (e, stackTrace) {
-          debugPrint('Ошибка загрузки расписания: $e');
-          debugPrintStack(stackTrace: stackTrace); 
-          if (mounted) { 
-            isLoadingNotifier.value = false;
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Не удалось загрузить расписание. Проверьте интернет.'),
-                backgroundColor: Colors.redAccent,
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
-          }
-        }
-      },
-    );
+    _loadInitialData();
   }
 
   @override
@@ -81,7 +57,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObse
                     final showType = SessionInfo.instance.scheduleService.showTypeNotifier.value;
                     final isLoading = isLoadingNotifier.value;
                     final isUpdating = SessionInfo.instance.scheduleService.isUpdatingNotifier.value;
-
+                    final l10n = context.l10n;
                     return Align(
                       alignment: AlignmentGeometry.topCenter,
                       child: (value == null || isLoading || isUpdating) ? _getWidget(isUpdating)
@@ -89,7 +65,10 @@ class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObse
                         listenable: value.object,
                         builder: (context, child) {
                           if(value.object.groupedLessons.isEmpty){
-                            return _buildEmptyState(value.receiptType);
+                            return _buildEmptyState(
+                              value.receiptType,
+                              l10n
+                            );
                           }
                           final topPadding = 90.0 + (value.receiptType == ReceiptType.db ? 34.0 : 0.0) + (showType == ShowType.singleDay ? 50.0 : 0.0);
                           return RefreshIndicator(
@@ -126,31 +105,49 @@ class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObse
               child: FutureBuilder(
                 future: _data,
                 builder: (context, snapshot) {
+                  final l10n = context.l10n;
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const CircularProgressIndicator();
                   }
                   else if (snapshot.hasError) { 
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Ошибка загрузки: ${snapshot.error}'),
-                          backgroundColor: Colors.redAccent,
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 8,
+                      children: [
+                        Text(
+                          l10n.loadingError(snapshot.error.toString()),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.redAccent, fontSize: 16),
                         ),
-                      );
-                    });
-                    
-                    return const SizedBox.shrink();
+                        FilledButton.icon(
+                          onPressed: () => setState(_loadInitialData),
+                          icon: const Icon(Icons.refresh),
+                          label: Text(
+                            l10n.retry
+                          ),
+                        ),
+                      ],
+                    );
                   }
                   else if (snapshot.hasData && snapshot.data == true) {
                     return ScheduleMenuHeader();
                   }
-                  return const Center(
-                    child: Text(
-                      'Нет данных',
-                      style: TextStyle(
-                        fontSize: 25
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 8,
+                    children: [
+                      Text(
+                        context.l10n.noData,
+                        style: const TextStyle(fontSize: 22),
                       ),
-                    ),
+                      FilledButton.icon(
+                        onPressed: () => setState(_loadInitialData),
+                        icon: const Icon(Icons.refresh),
+                        label: Text(
+                          l10n.retry
+                        ),
+                      ),
+                    ],
                   );
                 },
               ),
@@ -166,15 +163,19 @@ class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObse
     if (isLoadingNotifier.value || isUpdating) {
       return const Center(child: CircularProgressIndicator());
     }
-    return const Center(child: Text('Выберите объект'));
+    return Center(
+      child: Text(
+        context.l10n.selectObject
+      )
+    );
   }
 
-  Widget _buildEmptyState(ReceiptType type) {
+  Widget _buildEmptyState(ReceiptType type, AppLocalizations l10n) {
     String text;
     switch (type) {
-      case ReceiptType.api: text = 'Пар нет😭'; break;
-      case ReceiptType.db: text = 'Локально пар нет.\nПопробуйте подключится к интернету'; break;
-      case ReceiptType.mock: text = 'Пары не найдены.'; break;
+      case ReceiptType.api: text = l10n.noLessonsApi; break;
+      case ReceiptType.db: text = l10n.noLessonsDb; break;
+      case ReceiptType.mock: text = l10n.noLessonsMock; break;
     }
     return Center(
       child: Text(text, style: const TextStyle(fontSize: 30), textAlign: TextAlign.center),
@@ -185,7 +186,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObse
     final isNotNull = SessionInfo.instance.userInfo.roadMap != null;
     SessionInfo.instance.scheduleService.selectedObject = object;
     SessionInfo.instance.scheduleService.selectedObjectNotifier.value = object;
-    if(isNotNull){
+     if (isNotNull && action != null) {
+      _activeLoads++;
       isLoadingNotifier.value = true;
     }
     
@@ -194,26 +196,66 @@ class _ScheduleScreenState extends State<ScheduleScreen> with WidgetsBindingObse
         await action();
       }
     
-      if (mounted && isNotNull) {
+      if (mounted && _activeLoads <= 1) {
         SessionInfo.instance.scheduleService.selectedObjectNotifier.value = object;
         isLoadingNotifier.value = false;
       }
     } catch (e, stackTrace) {
-          debugPrint('Ошибка загрузки расписания: $e');
-          debugPrintStack(stackTrace: stackTrace); 
+      debugPrint('Ошибка загрузки расписания: $e');
+      debugPrintStack(stackTrace: stackTrace); 
       if (mounted) { 
         isLoadingNotifier.value = false;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Не удалось загрузить расписание. Проверьте интернет.'),
+            content: Text(
+              context.l10n.scheduleLoadFailed
+            ),
             backgroundColor: Colors.redAccent,
             behavior: SnackBarBehavior.floating,
           ),
         );
       }
+    } finally {
+      if (isNotNull && action != null) {
+        _activeLoads = (_activeLoads - 1).clamp(0, 999);
+        if (mounted && _activeLoads == 0) {
+          isLoadingNotifier.value = false;
+        }
+      }
     }
   }
   
+  void _loadInitialData() {
+    _data = SessionInfo.instance.scheduleService.uploadScheduleSearch(
+      (object) async {
+        SessionInfo.instance.scheduleService.selectedObject = object;
+        isLoadingNotifier.value = true;
+
+        try {
+          await SessionInfo.instance.scheduleService.uploadSchedule();
+
+          if (mounted) {
+            SessionInfo.instance.scheduleService.selectedObjectNotifier.value = object;
+            isLoadingNotifier.value = false;
+          }
+        } catch (e, stackTrace) {
+          debugPrint('Ошибка загрузки расписания: $e');
+          debugPrintStack(stackTrace: stackTrace);
+          if (mounted) {
+            isLoadingNotifier.value = false;
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(context.l10n.scheduleLoadFailed),
+                backgroundColor: context.colors.error,
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          }
+        }
+      },
+    );
+  }
+
   @override
   void dispose() {
     isLoadingNotifier.dispose();

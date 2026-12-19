@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tktts_schedule/get_screen_radii.dart';
 import 'package:tktts_schedule/models/schedule_object.dart';
 import 'package:tktts_schedule/screens/additional/expanded_search_overlay.dart';
 import 'package:tktts_schedule/screens/additional/glass_container.dart';
 import 'package:tktts_schedule/screens/additional/share_button.dart';
 import 'package:tktts_schedule/session_info.dart';
+import 'package:tktts_schedule/theme_context_ext.dart';
 import 'package:tktts_schedule/ui_models/show_type.dart';
 
 class SearchComponentV2 extends StatefulWidget {
@@ -11,12 +13,14 @@ class SearchComponentV2 extends StatefulWidget {
   final bool isExpanded;
   final ValueChanged<bool> onExpandedChanged;
   final double textScale;
+  final BorderRadius containerRadius;
 
   const SearchComponentV2({
     super.key, 
     required this.objects,
     required this.isExpanded,
     required this.onExpandedChanged,
+    required this.containerRadius,
     this.textScale = 1.0,
   });
 
@@ -41,8 +45,14 @@ class SearchComponentV2State extends State<SearchComponentV2> {
       fontWeight: FontWeight.w900,
       fontSize: scaler.scale(18),
     );
-    final iconButtonStyle = theme.iconButtonTheme.style!;
+    final iconButtonStyle = theme.iconButtonTheme.style!.copyWith(
+      shape: WidgetStatePropertyAll<OutlinedBorder>(
+        RoundedRectangleBorder(borderRadius: getAdjustedRadius(widget.containerRadius, -5))
+      )
+    );
     final secondIconButtonStyle = iconButtonStyle.copyWith(backgroundColor: const WidgetStatePropertyAll<Color>(Color(0x254A5E72)));
+    final radius = getRadiusByScreen(15);
+    final l10n = context.l10n;
     return Container(
       key: _barKey,
       padding: EdgeInsets.all(scaler.scale(5)),
@@ -58,7 +68,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
                 child: ValueListenableBuilder<ScheduleObject?>(
                   valueListenable: SessionInfo.instance.scheduleService.selectedObjectNotifier,
                   builder: (context, selected, _) {
-                    final title = selected?.name ?? 'Выберите из списка...';
+                    final title = selected?.name ?? l10n.searchHolder;
                     return Text(
                       title,
                       maxLines: 1,
@@ -74,17 +84,20 @@ class SearchComponentV2State extends State<SearchComponentV2> {
             valueListenable: SessionInfo.instance.scheduleService.selectedObjectNotifier,
             builder: (context, value, child) {
               if (value == null) return const SizedBox.shrink();
-              return shareButton(context, style: secondIconButtonStyle);
+              return shareButton(
+                context,
+                style: secondIconButtonStyle
+              );
             },
           ),
           Theme(
             data: Theme.of(context).copyWith(
-              splashColor: const Color.fromARGB(183, 133, 167, 199),
-              highlightColor: const Color(0xB73FA2FF),
+              splashColor: colors.primary.withAlpha(216),
+              highlightColor: colors.secondary.withAlpha(216),
             ),
             child: PopupMenuButton<ShowType>(
               icon: Icon(Icons.filter_list, color: colors.onPrimary, size: scaler.scale(32)),
-              tooltip: 'Тип отображения',
+              tooltip: l10n.showType,
               style: iconButtonStyle,
               menuPadding: EdgeInsets.zero,
               color: Colors.transparent,
@@ -101,6 +114,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
                   enabled: false,
                   padding: EdgeInsets.zero,
                   child: GlassContainer(
+                    borderRadius: radius,
                     blurSigma: 4.5,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -108,7 +122,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                           child: Text(
-                            'Тип отображения',
+                            l10n.showType,
                             style: TextStyle(
                               fontSize: scaler.scale(18),
                               fontWeight: FontWeight.w900,
@@ -116,11 +130,40 @@ class SearchComponentV2State extends State<SearchComponentV2> {
                             ),
                           ),
                         ),
-                        const Divider(height: 1, color: Color.fromARGB(255, 3, 3, 3)),
-                        _buildGlassMenuItem(popupContext, ShowType.all, "Полностью", scaler),
-                        _buildGlassMenuItem(popupContext, ShowType.fromToday, "С текущего дня", scaler),
-                        _buildGlassMenuItem(popupContext, ShowType.today, "Текущий день", scaler),
-                        _buildGlassMenuItem(popupContext, ShowType.singleDay, "Отдельные дни", scaler, isLast: true),
+                        Divider(
+                          height: 1.5,
+                          thickness: 0.75,
+                          color: colors.onPrimary
+                        ),
+                        _buildGlassMenuItem(
+                          popupContext,
+                          ShowType.all,
+                          l10n.all,
+                          scaler
+                        ),
+                        _buildGlassMenuItem(
+                          popupContext,
+                          ShowType.fromToday,
+                          l10n.fromToday,
+                          scaler
+                        ),
+                        _buildGlassMenuItem(
+                          popupContext,
+                          ShowType.today,
+                          l10n.today,
+                          scaler
+                        ),
+                        _buildGlassMenuItem(
+                          popupContext,
+                          ShowType.singleDay,
+                          l10n.singleDay,
+                          scaler,
+                          isLast: true,
+                          radius: BorderRadius.only(
+                            bottomLeft: radius.bottomLeft,
+                            bottomRight: radius.bottomRight
+                          )
+                        ),
                       ],
                     ),
                   ),
@@ -133,17 +176,26 @@ class SearchComponentV2State extends State<SearchComponentV2> {
     );
   }
   
-  Widget  _buildGlassMenuItem(BuildContext popupContext, ShowType value, String title, TextScaler scaler, { bool isLast = false, }) {
+  Widget  _buildGlassMenuItem(
+    BuildContext popupContext,
+    ShowType value,
+    String title,
+    TextScaler scaler,
+    {
+      bool isLast = false,
+      BorderRadius? radius,
+    }) {
     final isSelected = SessionInfo.instance.scheduleService.showType == value;
-    final radius = isLast
-      ? BorderRadius.vertical(bottom: const Radius.circular(20))
+    final buttonRadius = isLast
+      ? radius ?? BorderRadius.circular(0)
       : BorderRadius.zero;
-    final colors = Theme.of(popupContext).colorScheme;
+    final theme = Theme.of(popupContext);
+    final colors = theme.colorScheme;
     return InkWell(
       onTap: () {
         Navigator.pop(popupContext, value);
       },
-      borderRadius: radius,
+      borderRadius: buttonRadius,
       child: Container(
         width: double.infinity,
         color:  isSelected ? colors.primary : Colors.transparent,
@@ -151,9 +203,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
         child: Text(
           title,
           textScaler: scaler,
-          style: TextStyle(
-            color: colors.onPrimary,
-            fontSize: scaler.scale(16),
+          style: theme.textTheme.bodyMedium?.copyWith(
             fontWeight: isSelected ? FontWeight.w900 : FontWeight.bold,
           ),
         ),
@@ -181,6 +231,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
             objects: widget.objects,
             textScale: widget.textScale,
             onExpandedChanged: widget.onExpandedChanged,
+            containerRadius: widget.containerRadius,
           );
         },
         transitionsBuilder: (context, animation, secondaryAnimation, child) {

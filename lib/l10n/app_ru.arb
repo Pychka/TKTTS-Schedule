@@ -1,0 +1,197 @@
+{
+  "@@locale": "ru",
+  "actions": "Действия",
+  "added": "Добавлено",
+  "addToFavorite": "Добавить в избранное",
+  "all": "Полностью",
+  "autoUpdate": "Автообновление",
+  "center": "По центру",
+  "changelog": "Список изменений",
+  "cleanSearch": "Очистить поиск",
+  "clearAppSettings": "Очистить настройки приложения",
+  "clearSearchHistory": "Очистить историю поиска",
+  "clearUserSettings": "Очистить пользовательские настройки",
+  "close": "Закрыть",
+  "collapseSearchResult": "Свернуть результаты поиска",
+  "confirmClearAppSettings": "Вы точно хотите безвозвратно удалить настройки приложения?",
+  "confirmClearSearchHistory": "Вы точно хотите безвозвратно удалить историю поиска?",
+  "confirmClearUserSettings": "Вы точно хотите безвозвратно удалить пользовательские настройки?",
+  "currentVersion": "Текущая версия: {version}",
+  "@currentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "dark": "Тёмная",
+  "darkBlue": "Тёмно-синяя",
+  "design": "Оформление",
+  "file": "Файл",
+  "fromToday": "С текущего дня",
+  "hour": "ч.",
+  "image": "Фото",
+  "import": "Импорт",
+  "itemsLocation": "Расположение элементов",
+  "language": "Язык",
+  "lastUpdated": "Обновлено: {date}",
+  "@lastUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "importedSchedule": "Импортировано ({name})",
+  "@importedSchedule": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "later": "Позже",
+  "left": "Слева",
+  "lessonNumber": "{number} пара",
+  "@lessonNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "light": "Светлая",
+  "lightBlue": "Светло-синяя",
+  "loadingError": "Ошибка загрузки: {error}",
+  "@loadingError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "location": "Расположение",
+  "minute": "мин.",
+  "newVersion": "Новая версия: {version}",
+  "@newVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "no": "Нет",
+  "noData": "Нет данных",
+  "noLessonsApi": "Пар нет😭",
+  "noLessonsDb": "Локально пар нет.\nПопробуйте подключиться к интернету",
+  "noLessonsMock": "Пары не найдены.",
+  "notFound": "Ничего не найдено",
+  "pin": "Закрепить",
+  "profileTitle": "Профиль",
+  "releaseDate": "Дата релиза: {date}",
+  "@releaseDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "removed": "Удалено",
+  "right": "Справа",
+  "saved": "Сохранено",
+  "saveSchedule": "Сохранить расписание",
+  "scheduleChangesTitle": "Изменения в расписании {name}",
+  "@scheduleChangesTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleCopied": "Расписание скопировано",
+  "scheduleImport": "Импорт расписания",
+  "scheduleLoadFailed": "Не удалось загрузить расписание. Проверьте интернет.",
+  "scheduleTitle": "Расписание",
+  "searchHolder": "Выберите из списка",
+  "selectObject": "Выберите объект",
+  "settingsTitle": "Настройки",
+  "share": "Поделиться",
+  "shareSchedule": "Поделиться расписанием",
+  "showType": "Тип отображения",
+  "singleDay": "Отдельные дни",
+  "size": "Размер",
+  "stretchByContent": "Растянуть под контент",
+  "stretchByScreen": "Растянуть по экрану",
+  "subgroup": "Подгруппа {number}",
+  "@subgroup": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "subgroups": "Подгруппы",
+  "system": "Как в системе",
+  "taskBar": "Панель задач",
+  "text": "Текст",
+  "theme": "Тема",
+  "today": "Текущий день",
+  "unpin": "Открепить",
+  "update": "Обновление",
+  "updateAction": "Обновить",
+  "updateAvailable": "Доступно обновление",
+  "version": "Версия: {version}",
+  "@version": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "Повторить",
+  "scheduleUpdateGroup": "Обновление в расписании у группы {name}",
+  "scheduleUpdateAuditory": "Обновление в расписании в аудитории {name}",
+  "scheduleUpdateTeacher": "Обновление в расписании у преподавателя {name}",
+  "@scheduleUpdateNotificationTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yes": "Да",
+  "scheduleUpdatesChannelName": "Изменения в расписании",
+  "scheduleUpdatesChannelDesc": "Уведомления об изменении пар в избранном расписании",
+  "subgroupShort": "{number} п/г",
+  "@subgroupShort": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "teacherShort": "преп.: {name}",
+  "@teacherShort": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupShort": "гр.: {name}",
+  "@groupShort": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auditoryShort": "ауд.: {name}",
+  "@auditoryShort": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}

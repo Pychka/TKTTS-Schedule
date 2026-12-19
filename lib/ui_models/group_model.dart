@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tktts_schedule/models/data_base.dart';
 import 'package:tktts_schedule/session_info.dart';
+import 'package:tktts_schedule/theme_context_ext.dart';
 import 'package:tktts_schedule/ui_models/base_model.dart';
 import 'package:tktts_schedule/ui_models/couple_subgroup_model.dart';
 import 'package:tktts_schedule/ui_models/lessons_model.dart';
@@ -116,6 +117,7 @@ class GroupModel extends BaseModel<Group> {
     ) {
     final scaler = TextScaler.linear(1);
     final hasSubgroups = lesson.subgroups.length > 1 || lesson.couple.subgroup > 0;
+    final l10n = context.l10n;
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,7 +125,7 @@ class GroupModel extends BaseModel<Group> {
       children: [
         if(hasSubgroups)
           Text(
-            lesson.subgroups.length == 1 ? "Подгруппа ${lesson.subgroups.first.number}" : "Подгруппы",
+            lesson.subgroups.length == 1 ? l10n.subgroup(lesson.subgroups.first.number) : l10n.subgroups,
             textScaler: scaler,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant
@@ -136,7 +138,9 @@ class GroupModel extends BaseModel<Group> {
                 Text(
                   "${subgroup.number}:",
                   textScaler: scaler,
-                  style: Theme.of(context).textTheme.bodyMedium,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: isCurrent ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.onSurface
+                  ),
                 ),
               getObjectFooterButton(
                 subgroup.teacher,
@@ -167,7 +171,7 @@ class GroupModel extends BaseModel<Group> {
     for(final subgroup in subgroups){
       if(subgroup.number != 0) buffer.writeln('Подгруппа ${subgroup.number}');
 
-      buffer.writeln('${subgroup.teacher.name} | ${subgroup.auditorie.name}');
+      buffer.writeln('${subgroup.teacher == null ? '' : subgroup.teacher!.name}${subgroup.teacher != null && subgroup.auditorie != null ? ' | ' : ''}${subgroup.auditorie?.name}');
     }
   }
 

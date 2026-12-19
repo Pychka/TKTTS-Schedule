@@ -23,7 +23,7 @@ class DataBase extends _$DataBase {
 
   factory DataBase() => instance;
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   static QueryExecutor _openConnection() {
     return driftDatabase(
@@ -173,8 +173,8 @@ class DataBase extends _$DataBase {
     final query = select(coupleSubgroups).join([
       innerJoin(couples, couples.id.equalsExp(coupleSubgroups.coupleId)),
       innerJoin(groups, groups.id.equalsExp(coupleSubgroups.groupId)),
-      innerJoin(teachers, teachers.id.equalsExp(coupleSubgroups.teacherId)),
-      innerJoin(auditories, auditories.id.equalsExp(coupleSubgroups.auditoryId)),
+      leftOuterJoin(teachers, teachers.id.equalsExp(coupleSubgroups.teacherId)),
+      leftOuterJoin(auditories, auditories.id.equalsExp(coupleSubgroups.auditoryId)),
       innerJoin(calls, calls.weekday.equalsExp(couples.lessonWeekday) & calls.time.equalsExp(couples.lessonTime)),
     ])..where(expression)
     ..orderBy([
@@ -191,8 +191,8 @@ class DataBase extends _$DataBase {
     for (var row in rows) {
       final coupleData = row.readTable(couples);
       final callData = row.readTable(calls);
-      final teacherData = row.readTable(teachers);
-      final auditoryData = row.readTable(auditories);
+      final teacherData = row.readTableOrNull(teachers);
+      final auditoryData = row.readTableOrNull(auditories);
       final groupData = row.readTable(groups);
       final cSubgroup = row.readTable(coupleSubgroups); 
 

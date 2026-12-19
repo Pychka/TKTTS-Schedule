@@ -10,7 +10,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:tktts_schedule/models/data_base.dart';
 import 'package:tktts_schedule/nav_item.dart';
 import 'package:tktts_schedule/screens/additional/menu_component.dart';
-import 'package:tktts_schedule/screens/additional/settings/design_settings_sceen.dart';
+import 'package:tktts_schedule/screens/additional/settings/design_settings_screen.dart';
+import 'package:tktts_schedule/screens/additional/settings/task_bar_settings_sceen.dart';
 import 'package:tktts_schedule/screens/additional/settings/updates_screen.dart';
 import 'package:tktts_schedule/screens/import_schedule_screen.dart';
 import 'package:tktts_schedule/screens/profile_screen.dart';
@@ -21,11 +22,13 @@ import 'package:tktts_schedule/services/auto_update_app/update_service.dart';
 import 'package:tktts_schedule/services/notifications/android_notification_service.dart';
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/storage_service.dart';
+import 'package:tktts_schedule/theme_context_ext.dart';
 import 'package:tktts_schedule/ui_models/changed_lesson.dart';
 import 'package:tktts_schedule/ui_models/model_type.dart';
 import 'package:tktts_schedule/ui_models/road_map.dart';
 import 'package:tktts_schedule/ui_models/settings_group.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/material.dart' as legacy;
 
 class MainScreen extends StatefulWidget{
   const MainScreen({super.key});
@@ -40,26 +43,6 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   int _selectedNavIndex = 0;
   late final List<Widget> _screens;
   List<NavItem> currentNavItems = [];
-  final List<NavItem> _navItems = [
-    NavItem(
-      baseIcon: Icons.table_chart_outlined,
-      activeIcon: Icons.table_chart_rounded,
-      tooltip: 'Расписание',
-      title: 'Расписание',
-    ),
-    NavItem(
-      baseIcon: Icons.person_outline,
-      activeIcon: Icons.person,
-      tooltip: 'Экран профиля',
-      title: 'Профиль',
-    ),
-    NavItem(
-      baseIcon: Icons.settings,
-      activeIcon: Icons.settings,
-      tooltip: 'Настройки',
-      title: 'Настройки',
-    ),
-  ];
 
   @override
   void initState() {
@@ -70,24 +53,31 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         scrollController: _scheduleScrollController,
       ),
       const ProfileScreen(),
-      Center(child: const SettingsScreen(
+      Center(child: SettingsScreen(
         groups: [
           SettingsGroup(
-            title: 'Дизайн',
+            titleBuilder: (context) => context.l10n.taskBar,
             icon: Icons.display_settings_rounded,
             widgets: [
-              DesignSettingsSceen()
+              TaskBarSettingsScreen()
             ]
           ),
           SettingsGroup(
-            title: 'Импорт',
+            titleBuilder: (context) => context.l10n.design,
+            icon: Icons.brush,
+            widgets: [
+              DesignSettingsScreen()
+            ]
+          ),
+          SettingsGroup(
+            titleBuilder: (context) => context.l10n.import,
             icon: Icons.import_export_outlined,
             widgets: [
               ImportScheduleScreen()
             ]
           ),
           SettingsGroup(
-            title: "Обновление",
+            titleBuilder: (context) => context.l10n.update,
             icon: Icons.download_rounded,
             widgets: [
               UpdatesScreen()
@@ -103,8 +93,10 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       if (initialPayload != null) {
         _handleNotificationPayload(initialPayload);
       }
+      if (mounted) {
+        await _checkForUpdates();
+      }
     });
-    _checkForUpdates();
   }
 
   Future<void> _handleNotificationPayload(String payload) async {
@@ -138,16 +130,18 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             content: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [                    
-                  ..._buildGroupedSection(context, 'Удалено:', removed),
+                  ..._buildGroupedSection(context, '${context.l10n.removed}:', removed),
                   if (removed.isNotEmpty && added.isNotEmpty)
                     const Divider(height: 20, color: Colors.blueGrey,),
-                  ..._buildGroupedSection(context, 'Добавлено:', added),
+                  ..._buildGroupedSection(context, '${context.l10n.added}:', added),
                 ],
               ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Закрыть'),
+                child: Text(
+                  context.l10n.close
+                ),
               ),
             ],
           ),
@@ -291,56 +285,82 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           }
         }
       },
-      child: SafeArea(
-        child: Scaffold(
-          backgroundColor: colorScheme.surface, 
-          extendBody: true,
-          body: IndexedStack(
-            index: _currentIndex,
-            children: _screens,
+      child: Container(
+        color: Theme.of(context).colorScheme.surface,
+        child: SafeArea(
+          child: Scaffold(
+            backgroundColor: colorScheme.surface, 
+            extendBody: true,
+            body: IndexedStack(
+              index: _currentIndex,
+              children: _screens,
+            ),
+            bottomNavigationBar: ListenableBuilder(
+              listenable: SessionInfo.instance,
+              builder:(context, child) {
+                final extraItems = SessionInfo.instance.appSettings.navItems;
+                currentNavItems = extraItems != null 
+                  ? [..._buildNavItems(context), ...extraItems] 
+                  : _buildNavItems(context);
+                return MenuComponent(
+                  navItems: currentNavItems,
+                  selectedIndex: _selectedNavIndex,
+                  onTap: (index) {
+                    final obj = currentNavItems[index];
+                    if(obj.obj == null){
+                      setState(() {
+                        _currentIndex = index;
+                        _selectedNavIndex = index;
+                      });
+                    }
+                    else{
+                      SessionInfo.instance.scheduleService.changeModel(obj.obj!, changeSelection: true);
+                      setState(() {
+                        _currentIndex = 0;
+                        _selectedNavIndex = index;
+                      });
+                    }
+                  },
+                  onReTap: (index) async {
+                    final item = currentNavItems[index];
+
+                    if (index == 0 || item.obj != null) {
+                      if (_scrollScheduleToTop()) return;
+
+                      await SessionInfo.instance.scheduleService.updateSchedule();
+                    }
+                  },
+                );
+              },
+            )
           ),
-          bottomNavigationBar: ListenableBuilder(
-            listenable: SessionInfo.instance,
-            builder:(context, child) {
-              final extraItems = SessionInfo.instance.appSettings.navItems;
-              currentNavItems = extraItems != null 
-                ? [..._navItems, ...extraItems] 
-                : _navItems;
-              return MenuComponent(
-                navItems: currentNavItems,
-                selectedIndex: _selectedNavIndex,
-                onTap: (index) {
-                  final obj = currentNavItems[index];
-                  if(obj.obj == null){
-                    setState(() {
-                      _currentIndex = index;
-                      _selectedNavIndex = index;
-                    });
-                  }
-                  else{
-                    SessionInfo.instance.scheduleService.changeModel(obj.obj!, changeSelection: true);
-                    setState(() {
-                      _currentIndex = 0;
-                      _selectedNavIndex = index;
-                    });
-                  }
-                },
-                onReTap: (index) async {
-                  final item = currentNavItems[index];
-
-                  if (index == 0 || item.obj != null) {
-                    if (_scrollScheduleToTop()) return;
-
-                    await SessionInfo.instance.scheduleService.updateSchedule();
-                  }
-                },
-              );
-            },
-          )
-        ),
+        )
       )
     );
-    
+  }
+
+  List<NavItem> _buildNavItems(BuildContext context) {
+    final l10n = context.l10n;
+    return [
+      NavItem(
+        baseIcon: Icons.table_chart_outlined,
+        activeIcon: Icons.table_chart_rounded,
+        tooltip: l10n.scheduleTitle,
+        title: l10n.scheduleTitle,
+      ),
+      NavItem(
+        baseIcon: Icons.person_outline,
+        activeIcon: Icons.person,
+        tooltip: l10n.profileTitle,
+        title: l10n.profileTitle,
+      ),
+      NavItem(
+        baseIcon: Icons.settings,
+        activeIcon: Icons.settings,
+        tooltip: l10n.settingsTitle,
+        title: l10n.settingsTitle,
+      ),
+    ];
   }
 
   @override
@@ -409,6 +429,10 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   Future<bool?> _showUpdateDialog(String currentVersion, Release result) {
     final scaler = TextScaler.linear(1);
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final textColor = theme.colorScheme.onSurface;
+
     return showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -418,7 +442,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           Icons.system_update,
         ),
         title: Text(
-          'Доступно обновление',
+          l10n.updateAvailable,
           style: TextStyle(
             fontSize: scaler.scale(18)
           ),
@@ -429,20 +453,20 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
-              'Текущая версия: $currentVersion',
+              l10n.currentVersion(currentVersion),
               style: TextStyle(
                 fontSize: scaler.scale(16)
               ),
             ),
             Text(
-              'Новая версия: ${result.changelog.version}',
+              l10n.newVersion(result.changelog.version),
               style: TextStyle(
                 fontSize: scaler.scale(16)
               ),
             ),
             if(result.changelog.date != null)
               Text(
-                'Дата релиза: ${DateFormat('dd.MM.yyyy HH:mm').format(result.changelog.date!)}',
+                l10n.releaseDate(DateFormat('dd.MM.yyyy HH:mm').format(result.changelog.date!)),
                 style: TextStyle(
                   fontSize: scaler.scale(16)
                 ),
@@ -451,7 +475,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               width: double.maxFinite,
               child: ExpansionTile(
                 title: Text(
-                  'Список изменений:',
+                  l10n.changelog,
                   style: TextStyle(
                     fontSize: scaler.scale(18)
                   ),
@@ -465,7 +489,18 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                       textScaler: TextScaler.linear(0.9),
                     ),
                     child: MarkdownBody(
-                      data: result.changelog.forLocale('ru'),
+                      styleSheet: MarkdownStyleSheet(
+                        p: legacy.TextStyle(color: textColor, fontSize: 14),
+                        h1: legacy.TextStyle(color: textColor, fontSize: 20, fontWeight: legacy.FontWeight.bold),
+                        h2: legacy.TextStyle(color: textColor, fontSize: 18, fontWeight: legacy.FontWeight.bold),
+                        h3: legacy.TextStyle(color: textColor, fontSize: 16, fontWeight: legacy.FontWeight.w600),
+                        listBullet: legacy.TextStyle(color: theme.colorScheme.primary, fontSize: 14),
+                        a: legacy.TextStyle(
+                          color: theme.colorScheme.primary,
+                          decoration: legacy.TextDecoration.underline,
+                        ),
+                      ),
+                      data: result.changelog.forLocale(SessionInfo.instance.appSettings.localy ?? 'ru'),
                       onTapLink: (String text, String? href, String title) async {
                         if (href != null) {
                           final uri = Uri.tryParse(href);
@@ -487,11 +522,15 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Позже'),
+            child: Text(
+              context.l10n.later
+            ),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Обновить'),
+            child: Text(
+              context.l10n.updateAction
+            ),
           ),
         ],
       ),

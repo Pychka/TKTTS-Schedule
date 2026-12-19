@@ -1647,9 +1647,9 @@ class $CoupleSubgroupsTable extends CoupleSubgroups
   late final GeneratedColumn<int> auditoryId = GeneratedColumn<int>(
     'auditory_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'REFERENCES auditories (id) ON DELETE CASCADE',
     ),
@@ -1661,9 +1661,9 @@ class $CoupleSubgroupsTable extends CoupleSubgroups
   late final GeneratedColumn<int> teacherId = GeneratedColumn<int>(
     'teacher_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'REFERENCES teachers (id) ON DELETE CASCADE',
     ),
@@ -1724,16 +1724,12 @@ class $CoupleSubgroupsTable extends CoupleSubgroups
         _auditoryIdMeta,
         auditoryId.isAcceptableOrUnknown(data['auditory_id']!, _auditoryIdMeta),
       );
-    } else if (isInserting) {
-      context.missing(_auditoryIdMeta);
     }
     if (data.containsKey('teacher_id')) {
       context.handle(
         _teacherIdMeta,
         teacherId.isAcceptableOrUnknown(data['teacher_id']!, _teacherIdMeta),
       );
-    } else if (isInserting) {
-      context.missing(_teacherIdMeta);
     }
     if (data.containsKey('group_id')) {
       context.handle(
@@ -1755,12 +1751,7 @@ class $CoupleSubgroupsTable extends CoupleSubgroups
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {
-    coupleId,
-    auditoryId,
-    teacherId,
-    groupId,
-  };
+  Set<GeneratedColumn> get $primaryKey => {coupleId, groupId, number};
   @override
   CoupleSubgroup map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
@@ -1772,11 +1763,11 @@ class $CoupleSubgroupsTable extends CoupleSubgroups
       auditoryId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}auditory_id'],
-      )!,
+      ),
       teacherId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}teacher_id'],
-      )!,
+      ),
       groupId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}group_id'],
@@ -1796,14 +1787,14 @@ class $CoupleSubgroupsTable extends CoupleSubgroups
 
 class CoupleSubgroup extends DataClass implements Insertable<CoupleSubgroup> {
   final int coupleId;
-  final int auditoryId;
-  final int teacherId;
+  final int? auditoryId;
+  final int? teacherId;
   final int groupId;
   final int number;
   const CoupleSubgroup({
     required this.coupleId,
-    required this.auditoryId,
-    required this.teacherId,
+    this.auditoryId,
+    this.teacherId,
     required this.groupId,
     required this.number,
   });
@@ -1811,8 +1802,12 @@ class CoupleSubgroup extends DataClass implements Insertable<CoupleSubgroup> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['couple_id'] = Variable<int>(coupleId);
-    map['auditory_id'] = Variable<int>(auditoryId);
-    map['teacher_id'] = Variable<int>(teacherId);
+    if (!nullToAbsent || auditoryId != null) {
+      map['auditory_id'] = Variable<int>(auditoryId);
+    }
+    if (!nullToAbsent || teacherId != null) {
+      map['teacher_id'] = Variable<int>(teacherId);
+    }
     map['group_id'] = Variable<int>(groupId);
     map['number'] = Variable<int>(number);
     return map;
@@ -1821,8 +1816,12 @@ class CoupleSubgroup extends DataClass implements Insertable<CoupleSubgroup> {
   CoupleSubgroupsCompanion toCompanion(bool nullToAbsent) {
     return CoupleSubgroupsCompanion(
       coupleId: Value(coupleId),
-      auditoryId: Value(auditoryId),
-      teacherId: Value(teacherId),
+      auditoryId: auditoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(auditoryId),
+      teacherId: teacherId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(teacherId),
       groupId: Value(groupId),
       number: Value(number),
     );
@@ -1835,8 +1834,8 @@ class CoupleSubgroup extends DataClass implements Insertable<CoupleSubgroup> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return CoupleSubgroup(
       coupleId: serializer.fromJson<int>(json['coupleId']),
-      auditoryId: serializer.fromJson<int>(json['auditoryId']),
-      teacherId: serializer.fromJson<int>(json['teacherId']),
+      auditoryId: serializer.fromJson<int?>(json['auditoryId']),
+      teacherId: serializer.fromJson<int?>(json['teacherId']),
       groupId: serializer.fromJson<int>(json['groupId']),
       number: serializer.fromJson<int>(json['number']),
     );
@@ -1846,8 +1845,8 @@ class CoupleSubgroup extends DataClass implements Insertable<CoupleSubgroup> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'coupleId': serializer.toJson<int>(coupleId),
-      'auditoryId': serializer.toJson<int>(auditoryId),
-      'teacherId': serializer.toJson<int>(teacherId),
+      'auditoryId': serializer.toJson<int?>(auditoryId),
+      'teacherId': serializer.toJson<int?>(teacherId),
       'groupId': serializer.toJson<int>(groupId),
       'number': serializer.toJson<int>(number),
     };
@@ -1855,14 +1854,14 @@ class CoupleSubgroup extends DataClass implements Insertable<CoupleSubgroup> {
 
   CoupleSubgroup copyWith({
     int? coupleId,
-    int? auditoryId,
-    int? teacherId,
+    Value<int?> auditoryId = const Value.absent(),
+    Value<int?> teacherId = const Value.absent(),
     int? groupId,
     int? number,
   }) => CoupleSubgroup(
     coupleId: coupleId ?? this.coupleId,
-    auditoryId: auditoryId ?? this.auditoryId,
-    teacherId: teacherId ?? this.teacherId,
+    auditoryId: auditoryId.present ? auditoryId.value : this.auditoryId,
+    teacherId: teacherId.present ? teacherId.value : this.teacherId,
     groupId: groupId ?? this.groupId,
     number: number ?? this.number,
   );
@@ -1906,8 +1905,8 @@ class CoupleSubgroup extends DataClass implements Insertable<CoupleSubgroup> {
 
 class CoupleSubgroupsCompanion extends UpdateCompanion<CoupleSubgroup> {
   final Value<int> coupleId;
-  final Value<int> auditoryId;
-  final Value<int> teacherId;
+  final Value<int?> auditoryId;
+  final Value<int?> teacherId;
   final Value<int> groupId;
   final Value<int> number;
   final Value<int> rowid;
@@ -1921,14 +1920,12 @@ class CoupleSubgroupsCompanion extends UpdateCompanion<CoupleSubgroup> {
   });
   CoupleSubgroupsCompanion.insert({
     required int coupleId,
-    required int auditoryId,
-    required int teacherId,
+    this.auditoryId = const Value.absent(),
+    this.teacherId = const Value.absent(),
     required int groupId,
     required int number,
     this.rowid = const Value.absent(),
   }) : coupleId = Value(coupleId),
-       auditoryId = Value(auditoryId),
-       teacherId = Value(teacherId),
        groupId = Value(groupId),
        number = Value(number);
   static Insertable<CoupleSubgroup> custom({
@@ -1951,8 +1948,8 @@ class CoupleSubgroupsCompanion extends UpdateCompanion<CoupleSubgroup> {
 
   CoupleSubgroupsCompanion copyWith({
     Value<int>? coupleId,
-    Value<int>? auditoryId,
-    Value<int>? teacherId,
+    Value<int?>? auditoryId,
+    Value<int?>? teacherId,
     Value<int>? groupId,
     Value<int>? number,
     Value<int>? rowid,
@@ -3965,8 +3962,8 @@ typedef $$AuditoriesTableProcessedTableManager =
 typedef $$CoupleSubgroupsTableCreateCompanionBuilder =
     CoupleSubgroupsCompanion Function({
       required int coupleId,
-      required int auditoryId,
-      required int teacherId,
+      Value<int?> auditoryId,
+      Value<int?> teacherId,
       required int groupId,
       required int number,
       Value<int> rowid,
@@ -3974,8 +3971,8 @@ typedef $$CoupleSubgroupsTableCreateCompanionBuilder =
 typedef $$CoupleSubgroupsTableUpdateCompanionBuilder =
     CoupleSubgroupsCompanion Function({
       Value<int> coupleId,
-      Value<int> auditoryId,
-      Value<int> teacherId,
+      Value<int?> auditoryId,
+      Value<int?> teacherId,
       Value<int> groupId,
       Value<int> number,
       Value<int> rowid,
@@ -4009,9 +4006,9 @@ final class $$CoupleSubgroupsTableReferences
   static $AuditoriesTable _auditoryIdTable(_$DataBase db) => db.auditories
       .createAlias('couple_subgroups__auditory_id__auditories__id');
 
-  $$AuditoriesTableProcessedTableManager get auditoryId {
-    final $_column = $_itemColumn<int>('auditory_id')!;
-
+  $$AuditoriesTableProcessedTableManager? get auditoryId {
+    final $_column = $_itemColumn<int>('auditory_id');
+    if ($_column == null) return null;
     final manager = $$AuditoriesTableTableManager(
       $_db,
       $_db.auditories,
@@ -4026,9 +4023,9 @@ final class $$CoupleSubgroupsTableReferences
   static $TeachersTable _teacherIdTable(_$DataBase db) =>
       db.teachers.createAlias('couple_subgroups__teacher_id__teachers__id');
 
-  $$TeachersTableProcessedTableManager get teacherId {
-    final $_column = $_itemColumn<int>('teacher_id')!;
-
+  $$TeachersTableProcessedTableManager? get teacherId {
+    final $_column = $_itemColumn<int>('teacher_id');
+    if ($_column == null) return null;
     final manager = $$TeachersTableTableManager(
       $_db,
       $_db.teachers,
@@ -4411,8 +4408,8 @@ class $$CoupleSubgroupsTableTableManager
           updateCompanionCallback:
               ({
                 Value<int> coupleId = const Value.absent(),
-                Value<int> auditoryId = const Value.absent(),
-                Value<int> teacherId = const Value.absent(),
+                Value<int?> auditoryId = const Value.absent(),
+                Value<int?> teacherId = const Value.absent(),
                 Value<int> groupId = const Value.absent(),
                 Value<int> number = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -4427,8 +4424,8 @@ class $$CoupleSubgroupsTableTableManager
           createCompanionCallback:
               ({
                 required int coupleId,
-                required int auditoryId,
-                required int teacherId,
+                Value<int?> auditoryId = const Value.absent(),
+                Value<int?> teacherId = const Value.absent(),
                 required int groupId,
                 required int number,
                 Value<int> rowid = const Value.absent(),

@@ -1,6 +1,7 @@
 import 'package:hive_ce_flutter/adapters.dart';
 import 'package:tktts_schedule/alignment_mini.dart';
 import 'package:tktts_schedule/app_settings.dart';
+import 'package:tktts_schedule/app_theme_type.dart';
 import 'package:tktts_schedule/icon_data_adapter.dart';
 import 'package:tktts_schedule/nav_item.dart';
 import 'package:tktts_schedule/ui_models/model_type.dart';
@@ -35,6 +36,7 @@ class StorageService {
     Hive.registerAdapter(AlignmentMiniAdapter());
     Hive.registerAdapter(NavItemAdapter());
     Hive.registerAdapter(IconDataAdapter());
+    Hive.registerAdapter(AppThemeTypeAdapter());
     _userBox = await Hive.openBox(_boxName);
     _isInitialized = true;
   }

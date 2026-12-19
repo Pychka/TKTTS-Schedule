@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tktts_schedule/screens/additional/wheel_picker_v2.dart';
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/storage_service.dart';
+import 'package:tktts_schedule/theme_context_ext.dart';
 
 class UpdatesScreen extends StatefulWidget{
   const UpdatesScreen({super.key});
@@ -21,13 +22,14 @@ class _UpdatesScreenState extends State<UpdatesScreen> with WidgetsBindingObserv
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
           padding: padding,
           child: Text(
-            'Автообновление:',
+            '${l10n.autoUpdate}:',
             style: textStyle,
           ),
         ),
@@ -45,7 +47,7 @@ class _UpdatesScreenState extends State<UpdatesScreen> with WidgetsBindingObserv
             labelBuilder: (val) {
               int hours = val ~/ 60;
               int minutes = val % 60;
-              return '${hours > 0 ? '$hours ч. ' : ''}${minutes > 0 ? '$minutes мин.' : ''}'; 
+              return '${hours > 0 ? '$hours ${l10n.hour} ' : ''}${minutes > 0 ? '$minutes ${l10n.minute}' : ''}'; 
             } 
           ),
         ),

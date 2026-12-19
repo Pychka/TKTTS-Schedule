@@ -5,8 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:tktts_schedule/date_time_to_int.dart';
+import 'package:tktts_schedule/l10n/app_localizations.dart';
 import 'package:tktts_schedule/screens/additional/model_card.dart';
+import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/share_img.dart';
+import 'package:tktts_schedule/theme_context_ext.dart';
 import 'package:tktts_schedule/ui_models/base_model.dart';
 import 'package:tktts_schedule/ui_models/lessons_model.dart';
 import 'package:tktts_schedule/ui_models/show_type.dart';
@@ -27,20 +30,9 @@ class ScheduleSchareScreen extends StatefulWidget {
 }
 
 class _ScheduleSchareScreenState extends State<ScheduleSchareScreen> {
-  final buttonStyle = ElevatedButton.styleFrom(
-    foregroundColor: Colors.white,
-    backgroundColor: Color.fromARGB(255, 132, 195, 255),
-    padding: EdgeInsets.symmetric(vertical: 7, horizontal: 10),
-    elevation: 3, 
-    shadowColor: Colors.black.withValues(alpha: 0.5),
-    minimumSize: const Size(76, 48),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(10)),
-    ),
-  ); 
-
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return SizedBox(
       width: double.infinity,
       child: Wrap(
@@ -49,7 +41,7 @@ class _ScheduleSchareScreenState extends State<ScheduleSchareScreen> {
         spacing: 10,
         children: [
           _getButton(
-            'Файл',
+            l10n.file,
             Icons.file_copy_rounded,
             onPressed: () async {
               final fileName = '${widget.baseModel.scheduleObject.name.replaceAll(RegExp(r'[\\/:*?"<>.|]'), '_')}_${DateFormat('dd-MM-yyyy_HH-mm-ss').format(DateTime.now())}.tktts';
@@ -60,7 +52,7 @@ class _ScheduleSchareScreenState extends State<ScheduleSchareScreen> {
                 );
 
                 final Uri? savedUri = await FilePicker.saveFile(
-                  dialogTitle: 'Сохранить расписание',
+                  dialogTitle: l10n.saveSchedule,
                   fileName: fileName,
                   bytes: bytes,
                 );
@@ -77,7 +69,11 @@ class _ScheduleSchareScreenState extends State<ScheduleSchareScreen> {
 
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Сохранено')),
+                      SnackBar(
+                        content: Text(
+                          l10n.saved
+                        )
+                      ),
                     );
                   }
                 }
@@ -99,7 +95,7 @@ class _ScheduleSchareScreenState extends State<ScheduleSchareScreen> {
             }
           ),
           _getButton(
-            'Фото',
+            l10n.image,
             Icons.image_rounded,
             onPressed: () async {
               final fromInt = widget.from?.toInt();
@@ -112,10 +108,15 @@ class _ScheduleSchareScreenState extends State<ScheduleSchareScreen> {
                               .where((entry) => entry.key.toInt() >= fromInt!),
                         );
               final cardWidth = 300.0;
+              final cols = dates.length < 4 ? 4 : (dates.length / 3).ceil() * 2;
               final double contentWidth = dates.length == 1
                   ? cardWidth
-                  : (cardWidth * (dates.length > 2 ? 4 : 3)) + (24.0 * (dates.length > 2 ? 3 : 2));
-
+                  : (cardWidth * cols) + (26.0 * (cols - 1));
+                  
+              final capturedThemes = InheritedTheme.capture(
+                from: context,
+                to: null,
+              );
               final widgetToCapture = ModelCard(
                 scaler: const TextScaler.linear(1),
                 cardWidth: cardWidth,
@@ -124,11 +125,22 @@ class _ScheduleSchareScreenState extends State<ScheduleSchareScreen> {
                 days: dates,
                 model: widget.baseModel,
               );
+              final wrappedWidget  = capturedThemes.wrap(
+                Localizations(
+                  locale: SessionInfo.instance.appSettings.localyNotifier.value ?? Locale('ru'),
+                  delegates: AppLocalizations.localizationsDelegates, 
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: widgetToCapture
+                  ),
+                ),
+              );
+            
 
               await shareScheduleAsImage(
                 context,
-                widgetToCapture,
-                width: contentWidth + 32.0,
+                wrappedWidget,
+                width: contentWidth + 32,
               );
               
               if (!context.mounted) return;
@@ -137,7 +149,7 @@ class _ScheduleSchareScreenState extends State<ScheduleSchareScreen> {
             },
           ),
           _getButton(
-            'Текст',
+            l10n.text,
             Icons.copy,
             onPressed: () async {
               await Clipboard.setData(
@@ -154,8 +166,10 @@ class _ScheduleSchareScreenState extends State<ScheduleSchareScreen> {
               Navigator.of(context).pop();
 
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Расписание скопировано'),
+                SnackBar(
+                  content: Text(
+                    l10n.scheduleCopied
+                  ),
                   duration: Duration(seconds: 2),
                   behavior: SnackBarBehavior.floating,
                 ),
@@ -171,7 +185,6 @@ class _ScheduleSchareScreenState extends State<ScheduleSchareScreen> {
 
   ElevatedButton _getButton(String text, IconData icon, { void Function()? onPressed }){
     return ElevatedButton(
-      style: buttonStyle,
       onPressed: onPressed,
       child: Column(
         spacing: 2.5,

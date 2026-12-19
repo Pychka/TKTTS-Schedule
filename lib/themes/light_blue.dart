@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-
-enum AppThemeType { light, dark, cyberpunk, blueLight, blueDark }
+import 'package:tktts_schedule/app_theme_type.dart';
 
 class AppThemes {
   late Map<AppThemeType, ThemeData> themes;
@@ -12,29 +11,24 @@ class AppThemes {
         scaffoldBackgroundColor: AppPalette.iceBgLight,
         colorScheme: const ColorScheme.light(
           primary: Color(0xFF3FA2FF),
-          onPrimary: AppPalette.white,
-          secondary: AppPalette.magentaAccent,
-          onSecondary: AppPalette.white,
-          surface: AppPalette.white,
-          surfaceContainer: AppPalette.iceBg,
-          onSurface: AppPalette.slateDark,
-          onSurfaceVariant: AppPalette.slateGrey,
-          outline: AppPalette.slateBorder,
-          error: AppPalette.redError,
-          secondaryContainer: Color.fromARGB(190, 106, 183, 255),
+          onPrimary: Color(0xFFFFFFFF),
+          primaryContainer: Color(0xFFBAE0FF),
+          onPrimaryContainer: Color(0xFF0A3A66),
+          secondary: Color(0xFF68B6FF),
+          onSecondary: Color(0xFFFFFFFF),
+          secondaryContainer: Color(0xBE6AB7FF),
+          surface: Color(0xFFF3F9FF),
+          surfaceContainer: Color(0xFFE5F1FD),
+          surfaceContainerHighest: Color(0xFFD0E6FC),
+          onSurface: Color(0xFF222831),
+          onSurfaceVariant: Color(0xFF607D8B),
+          outline: Color(0x254A5E72),
+          error: Color(0xFFFF5252),
+          onError: Color(0xFFFFFFFF),
         ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            foregroundColor: Color(0xFFFFFFFF),
-            backgroundColor: const Color(0xFF84C3FF),
-            padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 10),
-            elevation: 3,
-            shadowColor: Colors.black.withValues(alpha: 0.5),
-            minimumSize: const Size(76, 48),
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.all(Radius.circular(10)),
-            ),
-          ),
+        elevatedButtonTheme: getElevatedButtonThemeData(
+          Color(0xFF3FA2FF),
+          Color(0xFFFFFFFF)
         ),
         iconButtonTheme: getIconButtonThemeData(
           Color(0xFF3FA2FF),
@@ -48,32 +42,27 @@ class AppThemes {
       ),
       AppThemeType.blueDark: ThemeData(
         useMaterial3: true,
-        scaffoldBackgroundColor: Color.fromARGB(255, 11, 21, 31),
+        scaffoldBackgroundColor: Color(0xFF0B151F),
         colorScheme: const ColorScheme.dark(
           primary: Color(0xFF006CD1),
-          onPrimary: AppPalette.white,
-          secondary: AppPalette.magentaAccent,
-          onSecondary: AppPalette.white,
-          surface: Color.fromARGB(255, 11, 21, 31),
-          surfaceContainer: Color.fromARGB(255, 35, 47, 59),
-          onSurface: AppPalette.slateDark,
-          onSurfaceVariant: AppPalette.slateGrey,
-          outline: AppPalette.slateBorder,
-          error: AppPalette.redError,
-          secondaryContainer: Color.fromARGB(199, 0, 57, 110),
+          onPrimary: Color(0xFFFFFFFF),
+          primaryContainer: Color(0xFF104B86),
+          onPrimaryContainer: Color(0xFFBAE0FF),
+          secondary: Color(0xFF0055A5),
+          onSecondary: Color(0xFFFFFFFF),
+          secondaryContainer: Color(0xC700396E),
+          surface: Color(0xFF0B151F),
+          surfaceContainer: Color(0xFF232F3B),
+          surfaceContainerHighest: Color(0xFF2D3C4C),
+          onSurface: Color(0xFFFFFFFF),
+          onSurfaceVariant: Color(0xFF8FA3B8),
+          outline: Color(0x3378BFFF),
+          error: Color(0xFFFF5252),
+          onError: Color(0xFFFFFFFF),
         ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            foregroundColor: Color(0xFFFFFFFF),
-            backgroundColor: const Color(0xFF84C3FF),
-            padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 10),
-            elevation: 3,
-            shadowColor: Colors.black.withValues(alpha: 0.5),
-            minimumSize: const Size(76, 48),
-            shape: const RoundedRectangleBorder(
-              borderRadius: BorderRadius.all(Radius.circular(10)),
-            ),
-          ),
+        elevatedButtonTheme: getElevatedButtonThemeData(
+          Color(0xFF006CD1),
+          Color(0xFFFFFFFF)
         ),
         iconButtonTheme: getIconButtonThemeData(
           Color(0xFF006CD1),
@@ -87,6 +76,20 @@ class AppThemes {
       ),
     };
   }
+
+  ElevatedButtonThemeData getElevatedButtonThemeData(Color backgroundColor, Color foregroundColor) => ElevatedButtonThemeData(
+    style: ElevatedButton.styleFrom(
+      backgroundColor: backgroundColor,
+      foregroundColor: foregroundColor,
+      padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 10),
+      elevation: 3,
+      shadowColor: Colors.black.withValues(alpha: 0.5),
+      minimumSize: const Size(76, 48),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(10)),
+      ),
+    ),
+  );
 
   IconButtonThemeData getIconButtonThemeData(
     Color backgroundColor,
@@ -120,6 +123,9 @@ class AppThemes {
       fontSize: 14,
       color: textColor,
     ),
+  ).apply(
+    bodyColor: textColor,
+    displayColor: textColor,
   );
 }
 

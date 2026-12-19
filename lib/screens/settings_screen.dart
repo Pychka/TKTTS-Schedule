@@ -50,7 +50,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
-                                  group.title,
+                                  group.titleBuilder(context),
                                   style: const TextStyle(
                                     fontSize: 22,
                                     fontWeight: FontWeight.bold,

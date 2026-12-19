@@ -12,7 +12,8 @@ import 'package:tktts_schedule/services/background/windows_background_sync_helpe
 import 'package:tktts_schedule/services/notifications/android_notification_service.dart';
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/storage_service.dart';
-import 'package:tktts_schedule/themes/light_blue.dart';
+import 'l10n/app_localizations.dart';
+
 
 final GlobalKey<ScaffoldMessengerState> scaffoldMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
@@ -36,8 +37,9 @@ void main(List<String> args) async {
   
   await StorageService.instance.init();
   await SessionInfo.instance.init();
-  await initializeDateFormatting('ru', null);
-  Intl.defaultLocale = 'ru'; 
+
+  await initializeDateFormatting(Platform.localeName, null);
+  Intl.defaultLocale = Platform.localeName; 
   if(Platform.isAndroid){
     await NativeWorkManager.initialize(
       dartWorkers: {
@@ -130,18 +132,34 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      navigatorKey: navigatorKey,
-      scaffoldMessengerKey: scaffoldMessengerKey,
-      title: 'ТКТТС Расписание',
-      debugShowCheckedModeBanner: false,
-      theme: AppThemes().themes[AppThemeType.blueLight],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      supportedLocales: const [
-        Locale('ru', 'RU'),
-        Locale('en', 'US'),
-      ],
-      home: const MainScreen(),
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        SessionInfo.instance.appSettings.appThemeTypeNotifier,
+        SessionInfo.instance.appSettings.localyNotifier,
+      ]),
+      builder: (context, widget) {
+        final themeType = SessionInfo.instance.appSettings.getTheme(MediaQuery.platformBrightnessOf(context));
+        final localy = SessionInfo.instance.appSettings.localyNotifier.value;
+        return MaterialApp(
+          navigatorKey: navigatorKey,
+          scaffoldMessengerKey: scaffoldMessengerKey,
+          title: 'ТКТТС Расписание',
+          debugShowCheckedModeBanner: false,
+          themeAnimationDuration: const Duration(milliseconds: 250),
+          themeAnimationCurve: Curves.easeInOut,
+          theme: themeType,
+          locale: localy,
+          localizationsDelegates: [
+            ...GlobalMaterialLocalizations.delegates,
+            AppLocalizations.delegate
+          ],
+          supportedLocales: const [
+            Locale('ru', 'RU'),
+            Locale('en', 'US'),
+          ],
+          home: const MainScreen(),
+        );
+      }
     );
   }
 }

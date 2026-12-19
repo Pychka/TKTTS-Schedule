@@ -4,23 +4,30 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pasteboard/pasteboard.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:tktts_schedule/theme_context_ext.dart';
 
 Future<void> shareScheduleAsImage(
   BuildContext context,
   Widget scheduleContent, {
   double width = 420,
 }) async {
-  final colors = Theme.of(context).colorScheme;
+  final colors = context.colors;
   final imageBytes = await ScreenshotController().captureFromLongWidget(
     InheritedTheme.captureAll(
       context,
       Material(
-        color: colors.onPrimary,
+        color: colors.surface,
         child: SizedBox(
           width: width,
           child: Padding(padding: const EdgeInsets.all(16), child: scheduleContent),
         ),
       ),
+    ),
+    constraints: BoxConstraints(
+      minWidth: width,
+      maxWidth: width,
+      minHeight: 0,
+      maxHeight: double.infinity,
     ),
     delay: const Duration(milliseconds: 50),
     context: context,
@@ -53,7 +60,12 @@ Future<void> shareScheduleAsImage(
     }
     return;
   }
-
-  await tempFile.writeAsBytes(imageBytes, flush: true);
-  await SharePlus.instance.share(ShareParams(files: [XFile(tempFile.path, mimeType: 'image/png')]));
+  final file = await tempFile.writeAsBytes(imageBytes, flush: true);
+  try {
+    await SharePlus.instance.share(ShareParams(files: [XFile(tempFile.path, mimeType: 'image/png')]));
+  } finally {
+    if (await file.exists()) {
+      await file.delete();
+    }
+  }
 }

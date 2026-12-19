@@ -31,8 +31,8 @@ class LessonsModel {
       if (!isBaseEqual) return false;
 
       bool matchesFilter(CoupleSubgroupModel s) {
-        if (auditoryId != null && s.auditorie.id != auditoryId) return false;
-        if (teacherId != null && s.teacher.id != teacherId) return false;
+        if (auditoryId != null && s.auditorie?.id != auditoryId) return false;
+        if (teacherId != null && s.teacher?.id != teacherId) return false;
         return true;
       }
 
@@ -43,8 +43,8 @@ class LessonsModel {
 
       for (final subgroup in otherSubs) {
         if (!mySubs.any((s) =>
-            s.auditorie.id == subgroup.auditorie.id &&
-            s.teacher.id == subgroup.teacher.id &&
+            s.auditorie?.id == subgroup.auditorie?.id &&
+            s.teacher?.id == subgroup.teacher?.id &&
             s.group.id == subgroup.group.id &&
             s.number == subgroup.number)) {
           return false;

@@ -2,8 +2,8 @@ import 'package:tktts_schedule/models/data_base.dart';
 
 class CoupleSubgroupModel {
   Couple couple;
-  Teacher teacher;
-  Auditory auditorie;
+  Teacher? teacher;
+  Auditory? auditorie;
   Group group;
   int number = 1;
 
@@ -17,8 +17,8 @@ class CoupleSubgroupModel {
 
    Map<String, dynamic> toJson() => {
         'couple': couple.toJson(),
-        'teacher': teacher.toJson(),
-        'auditorie': auditorie.toJson(),
+        'teacher': teacher?.toJson(),
+        'auditorie': auditorie?.toJson(),
         'group': group.toJson(),
         'number': number,
       };

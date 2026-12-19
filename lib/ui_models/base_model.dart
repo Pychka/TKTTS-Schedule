@@ -75,7 +75,7 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
   }
 
   Widget getObjectFooterButton(
-    ScheduleObject object,
+    ScheduleObject? object,
     IconData icon,
     bool isCurrent,
     String semanticLabelIcon,
@@ -85,7 +85,7 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
       MainAxisAlignment align = MainAxisAlignment.start
     }
   ){
-    if(object.id == -1) return SizedBox.shrink();
+    if(object == null || object.id == -1) return SizedBox.shrink();
 
     final theme = Theme.of(context);
     final style = theme.textTheme.bodyMedium;
@@ -142,8 +142,8 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
     Set<Group> groups = {};
     for(final lesson in lessons){
       for(final subgroup in lesson.subgroups){
-        auditories.add(subgroup.auditorie);
-        teachers.add(subgroup.teacher);
+        if(subgroup.auditorie != null) auditories.add(subgroup.auditorie!);
+        if(subgroup.teacher != null) teachers.add(subgroup.teacher!);
         groups.add(subgroup.group);
       }
     }
@@ -161,7 +161,7 @@ class BaseModel<T extends ScheduleObject> extends ChangeNotifier {
       await SessionInfo.instance.scheduleService.dataBase.updateCoupleSubgroups(
         lessons.expand((l) => 
           l.subgroups.map((s) =>
-            CoupleSubgroup(coupleId: s.couple.id, auditoryId: s.auditorie.id, teacherId: s.teacher.id, groupId: s.group.id, number: s.number)
+            CoupleSubgroup(coupleId: s.couple.id, auditoryId: s.auditorie?.id, teacherId: s.teacher?.id, groupId: s.group.id, number: s.number)
           )
         )
       );

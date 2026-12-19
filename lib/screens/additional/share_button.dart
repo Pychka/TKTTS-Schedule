@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tktts_schedule/get_screen_radii.dart';
 import 'package:tktts_schedule/screens/additional/schedule_share_screen.dart';
 import 'package:tktts_schedule/session_info.dart';
+import 'package:tktts_schedule/theme_context_ext.dart';
 import 'package:tktts_schedule/themes/light_blue.dart';
 
 IconButton shareButton(
@@ -9,22 +11,23 @@ IconButton shareButton(
     DateTime? from,
     bool singleDay = false,
     Color? backgroundColor,
-    Color? fontColor = const Color(0xFFFFFFFF),
-    Color? highlightColor = const Color(0xFF2CABFF),
+    Color? fontColor,
+    Color? highlightColor,
     ButtonStyle? style,
     BorderRadius? radius
   }){
   final theme = Theme.of(context);
+  radius ??= BorderRadius.circular(20);
   style ??= IconButton.styleFrom(
     backgroundColor: AppPalette.transparent,
     shape: RoundedRectangleBorder(
-      borderRadius: radius ?? BorderRadius.circular(20),
+      borderRadius: radius,
     ),
   );
 
   return IconButton(
     style: style,
-    tooltip: 'Поделится расписанием',
+    tooltip: context.l10n.shareSchedule,
     onPressed: () {
       showDialog(
         context: context,
@@ -34,54 +37,63 @@ IconButton shareButton(
           if(currentModel == null) return SizedBox.shrink();
 
           return Dialog(
-            backgroundColor: theme.colorScheme.onPrimary,
+            backgroundColor: theme.colorScheme.surfaceContainer,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
             ),
             clipBehavior: Clip.antiAlias,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
-              child: Padding(
-                padding: EdgeInsetsGeometry.symmetric(vertical: 5),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Padding(padding: EdgeInsetsGeometry.symmetric(horizontal: 10),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.max,
-                        children: [
-                          Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 5,
+                children: [
+                  Padding(padding: EdgeInsetsGeometry.only(left: 7.5, right: 7.5, top: 7.5),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.max,
+                      children: [
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsetsGeometry.only(left: 7.5),
                             child: Text(
-                              'Поделиться',
-                              style:  TextStyle(
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 25,
-                              ),
+                              context.l10n.share,
+                              style: theme.textTheme.headlineMedium,
+                            ),
+                          )
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: const Icon(
+                            Icons.close,
+                            size: 25
+                          ),
+                          style: IconButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size.square(40),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            backgroundColor: Color(0x40000000),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: getAdjustedRadius(radius!, -5),
                             ),
                           ),
-                          IconButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            icon: const Icon(Icons.close, size: 20),
-                            style: theme.iconButtonTheme.style
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    Divider(
-                      color: Colors.grey,
-                      thickness: 0.3,
+                  ),
+                  Divider(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    thickness: 0.5,
+                    height: 1.5,
+                  ),
+                  Padding(padding: EdgeInsetsGeometry.fromLTRB(10, 0, 10, 10),
+                    child: ScheduleSchareScreen(
+                      baseModel: currentModel,
+                      from: from,
+                      singleDay: singleDay,
                     ),
-                    Padding(padding: EdgeInsetsGeometry.fromLTRB(10, 0, 10, 4),
-                      child: ScheduleSchareScreen(
-                        baseModel: currentModel,
-                        from: from,
-                        singleDay: singleDay,
-                      ),
-                    ),
-                  ],
-                ),
-              )
+                  ),
+                ],
+              ),
             ),
           );
         },

@@ -4,8 +4,6 @@ import 'package:material_ui/material_ui.dart';
 class WheelPickerV2<T> extends StatefulWidget {
   final T initialValue;
   final List<T> values;
-  final Color activeTextColor;
-  final Color baseTextColor;
   final double fontSize;
   final double textScale;
   final BorderRadius borderRadius;
@@ -21,8 +19,6 @@ class WheelPickerV2<T> extends StatefulWidget {
     required this.borderRadius,
     this.fontSize = 16,
     this.textScale = 1.0,
-    this.activeTextColor = const Color(0xFFFFFFFF),
-    this.baseTextColor = Colors.black,
   });
 
   @override
@@ -77,7 +73,7 @@ class _WheelPickerV2State<T> extends State<WheelPickerV2<T>> {
 
   @override
   Widget build(BuildContext context) {
-    
+    final theme = Theme.of(context);
     return SizedBox(
       width: double.infinity,
       child: ScrollConfiguration(
@@ -91,7 +87,7 @@ class _WheelPickerV2State<T> extends State<WheelPickerV2<T>> {
         child: SingleChildScrollView(
           controller: _scrollController,
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 2),
           child: Row(
             children: List.generate(
               widget.values.length,
@@ -120,11 +116,10 @@ class _WheelPickerV2State<T> extends State<WheelPickerV2<T>> {
                       child: Text(
                         widget.labelBuilder(value),
                         textScaler: TextScaler.linear(widget.textScale),
-                        style: TextStyle(
-                          fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
-                          color: isSelected ? widget.activeTextColor : widget.baseTextColor,
-                          fontSize: widget.fontSize,
-                        ),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal
+                        )
                       ),
                     ),
                   ),

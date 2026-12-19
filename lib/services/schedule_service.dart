@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tktts_schedule/get_background_l10n.dart';
 import 'package:tktts_schedule/models/data_base.dart';
 import 'package:tktts_schedule/services/auditory_service.dart';
 import 'package:tktts_schedule/services/calls_service.dart';
@@ -36,6 +37,7 @@ class ScheduleService {
   late ValueNotifier<ShowType> showTypeNotifier;
   late ValueNotifier<DateTime?> selectedDateNotifier;
   final ValueNotifier<bool> isUpdatingNotifier = ValueNotifier<bool>(false);
+  int _loadToken = 0;
 
   DateTime? _selectedDate;
   ShowType _showType = ShowType.all;
@@ -127,10 +129,12 @@ class ScheduleService {
 
   Future baseChangeModel<T extends ScheduleObject>({required int id, bool changeSelection = true}) async {
     if(onChangeModel == null) return;
+    final currentToken = ++_loadToken;
     final obj = objects.whereType<T>().firstWhereOrNull((obj) => obj.id == id);
     await onChangeModel!(obj, () async {
       if(obj == null) return;
       final model = await getService<T>().get(id: id);
+      if (currentToken != _loadToken) return;
       model.object.scheduleObject = obj;
       if(changeSelection){
         SessionInfo.instance.userInfo.changeSelection(obj);
@@ -218,23 +222,29 @@ class ScheduleService {
     final session = sessionInfo ?? SessionInfo.instance;
 
     if (session.userInfo.favoriteGroups.isNotEmpty) {
-      await _updateByIds(session.userInfo.favoriteGroups, groupService, 'у', 1);
+      await _updateByIds(session.userInfo.favoriteGroups, groupService, 1);
     }
     if (session.userInfo.favoriteAuditories.isNotEmpty) {
-      await _updateByIds(session.userInfo.favoriteAuditories, auditoryService, 'в', 2);
+      await _updateByIds(session.userInfo.favoriteAuditories, auditoryService, 2);
     }
     if (session.userInfo.favoriteTeachers.isNotEmpty) {
-      await _updateByIds(session.userInfo.favoriteTeachers, teacherService, 'у', 3);
+      await _updateByIds(session.userInfo.favoriteTeachers, teacherService, 3);
     }
   }
-  Future<void> _updateByIds(Iterable<int> ids, ScheduleObjectService service, String prefix, int k) async {
+  Future<void> _updateByIds(Iterable<int> ids, ScheduleObjectService service, int k) async {
     for (final id in ids) {
       final model = await service.get(id: id);
+      final l10n = getBackgroundL10n(SessionInfo.instance.appSettings.localy);
+      final title = switch (model.object.modelType) {
+        ModelType.group => l10n.scheduleUpdateGroup(model.object.scheduleObject.name),
+        ModelType.auditory => l10n.scheduleUpdateAuditory(model.object.scheduleObject.name),
+        ModelType.teacher => l10n.scheduleUpdateTeacher(model.object.scheduleObject.name),
+      };
       if (model.receiptType == ReceiptType.api && (model.changes.$1.isNotEmpty || model.changes.$2.isNotEmpty)) {
         await AndroidNotificationService.showScheduleChanged(
           id: model.object.scheduleObject.id + 10_000 * k,
-          title: 'Обновление в расписании $prefix ${model.object.scheduleObject.name}',
-          body: 'Удалено: ${model.changes.$1.length}\nДобавлено: ${model.changes.$2.length}',
+          title: title,
+          body: '${l10n.removed}: ${model.changes.$1.length}\n${l10n.added}: ${model.changes.$2.length}',
           targetId: model.object.scheduleObject.id,
           targetType: model.object.modelType,
           name: model.object.scheduleObject.name,

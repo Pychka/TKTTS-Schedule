@@ -13,12 +13,20 @@ class AlignmentMiniAdapter extends TypeAdapter<AlignmentMini> {
   @override
   AlignmentMini read(BinaryReader reader) {
     final numOfFields = reader.readByte();
-    final fields = <int, dynamic>{
-      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
+    dynamic field0, field1;
+    for (var i = 0; i < numOfFields; i++) {
+      switch (reader.readByte()) {
+        case 0:
+          field0 = reader.read();
+        case 1:
+          field1 = reader.read();
+        default:
+          reader.read();
+      }
+    }
     return AlignmentMini(
-      x: fields[0] == null ? 0 : (fields[0] as num).toDouble(),
-      y: fields[1] == null ? 1.0 : (fields[1] as num).toDouble(),
+      x: field0 == null ? 0 : (field0 as num).toDouble(),
+      y: field1 == null ? 1.0 : (field1 as num).toDouble(),
     );
   }
 

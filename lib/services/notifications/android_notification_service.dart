@@ -1,6 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:tktts_schedule/get_background_l10n.dart';
+import 'package:tktts_schedule/l10n/app_localizations.dart';
+import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/ui_models/changed_lesson.dart';
 import 'package:tktts_schedule/ui_models/lessons_model.dart';
 import 'package:tktts_schedule/ui_models/model_type.dart';
@@ -69,14 +72,15 @@ class AndroidNotificationService {
     required int targetId,
     required ModelType targetType,
     required (List<LessonsModel> removed, List<LessonsModel> added) changes,
-    DateTime? targetDate,   
+    DateTime? targetDate,
+    Map<String, dynamic>? input
   }) async {
     await init();
-
-    const androidDetails = AndroidNotificationDetails(
+    final l10n = getBackgroundL10n(SessionInfo.instance.appSettings.localy);
+    final androidDetails = AndroidNotificationDetails(
       'schedule_updates_channel',
-      'Изменения в расписании',
-      channelDescription: 'Уведомления об изменении пар в избранном расписании',
+      l10n.scheduleUpdatesChannelName,
+      channelDescription: l10n.scheduleUpdatesChannelDesc,
       importance: Importance.high,
       priority: Priority.high,
     );
@@ -95,7 +99,7 @@ class AndroidNotificationService {
           start: el.call.timeStart,
           end: el.call.timeEnd,
           date: el.couple.date,
-          additionalData: _getAdditionalData(el, targetType),
+          additionalData: _getAdditionalData(el, targetType, l10n),
           type: targetType
         )
       ).toList(),
@@ -105,7 +109,7 @@ class AndroidNotificationService {
           start: el.call.timeStart,
           end: el.call.timeEnd,
           date: el.couple.date,
-          additionalData: _getAdditionalData(el, targetType),
+          additionalData: _getAdditionalData(el, targetType, l10n),
           type: targetType
         )
       ).toList(),
@@ -117,7 +121,7 @@ class AndroidNotificationService {
       title: title,
       body: body,
       payload: payload,
-      notificationDetails: const NotificationDetails(
+      notificationDetails: NotificationDetails(
         android: androidDetails,
         windows: windowsDetails,
         linux: linuxDetails
@@ -125,15 +129,19 @@ class AndroidNotificationService {
     );
   }
 
-  static String _getAdditionalData(LessonsModel lesson, ModelType type) {
-    return lesson.subgroups.map((subgroup) {
-      final parts = <String>[
-        if (lesson.subgroups.length > 1) '${subgroup.number} п/г',
-        if (type != ModelType.teacher) 'преп.: ${subgroup.teacher.name}',
-        if (type != ModelType.group) 'гр.: ${subgroup.group.name}',
-        if (type != ModelType.auditory) 'ауд.: ${subgroup.auditorie.name}',
-      ];
-      return parts.join(', ');
-    }).join('\n');
-  }
+static String _getAdditionalData(
+  LessonsModel lesson,
+  ModelType type,
+  AppLocalizations l10n,
+) {
+  return lesson.subgroups.map((subgroup) {
+    final parts = <String>[
+      if (lesson.subgroups.length > 1) l10n.subgroupShort(subgroup.number),
+      if (type != ModelType.teacher && subgroup.teacher != null) l10n.teacherShort(subgroup.teacher!.name),
+      if (type != ModelType.group) l10n.groupShort(subgroup.group.name),
+      if (type != ModelType.auditory && subgroup.auditorie != null) l10n.auditoryShort(subgroup.auditorie!.name),
+    ];
+    return parts.join(', ');
+  }).join('\n');
+}
 }

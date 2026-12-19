@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:tktts_schedule/session_info.dart';
+import 'package:tktts_schedule/theme_context_ext.dart';
 import 'package:tktts_schedule/ui_models/base_model.dart';
 
 const _fileChannel = MethodChannel('tktts_schedule/file_open');
@@ -39,10 +40,17 @@ Future<void> _importBytes(Uint8List bytes, GlobalKey<ScaffoldMessengerState> sca
     bytes
   );
   await SessionInfo.instance.scheduleService.update(importedModel);
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    scaffoldMessengerKey.currentState?.showSnackBar(
+  
+   WidgetsBinding.instance.addPostFrameCallback((_) {
+    final messengerState = scaffoldMessengerKey.currentState;
+    final currentContext = scaffoldMessengerKey.currentContext;
+    if (messengerState == null || currentContext == null) return;
+
+    messengerState.showSnackBar(
       SnackBar(
-        content: Text('Импортировано (${importedModel.scheduleObject.name})'),
+        content: Text(
+          currentContext.l10n.importedSchedule(importedModel.scheduleObject.name),
+        ),
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 3),
       ),

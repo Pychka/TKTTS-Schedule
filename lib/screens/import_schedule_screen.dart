@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tktts_schedule/session_info.dart';
+import 'package:tktts_schedule/theme_context_ext.dart';
 import 'package:tktts_schedule/ui_models/base_model.dart';
 
 class ImportScheduleScreen extends StatefulWidget{
@@ -21,17 +22,7 @@ class _ImportScheduleScreenState extends State<ImportScheduleScreen> with Widget
 
   @override
   Widget build(BuildContext context) {
-  final colors = Theme.of(context).colorScheme;
-  final iconButtonStyle = IconButton.styleFrom(
-    backgroundColor: colors.primary,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(5),
-    ),
-    foregroundColor: colors.onPrimary,
-    highlightColor: colors.primary,
-    minimumSize: Size.square(45),
-    padding: const EdgeInsets.all(6),
-  );
+    final l10n = context.l10n;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,19 +31,21 @@ class _ImportScheduleScreenState extends State<ImportScheduleScreen> with Widget
         Padding(
           padding: padding,
           child: Text(
-            'Импорт расписания (*.tktts):',
+            '${l10n.scheduleImport} (*.tktts):',
             style: textStyle,
           ),
         ),
         Padding(
           padding: padding,
           child: ElevatedButton.icon(
-            style: iconButtonStyle,
+            style: Theme.of(context).iconButtonTheme.style,
             onPressed: () async {
               await import();
             },
             icon: Icon(Icons.file_open_rounded),
-            label: Text('Импорт'),
+            label: Text(
+              l10n.import
+            ),
           ),
         ),
       ],
@@ -74,7 +67,7 @@ class _ImportScheduleScreenState extends State<ImportScheduleScreen> with Widget
         await SessionInfo.instance.scheduleService.update(importedModel);
         if(mounted){
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Импортировано (${importedModel.scheduleObject.name})')),
+            SnackBar(content: Text(context.l10n.importedSchedule(importedModel.scheduleObject.name))),
           );
         }
       } catch (e) {

@@ -13,22 +13,38 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
   @override
   AppSettings read(BinaryReader reader) {
     final numOfFields = reader.readByte();
-    final fields = <int, dynamic>{
-      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
+    dynamic field0, field1, field2, field3, field4, field5;
+    for (var i = 0; i < numOfFields; i++) {
+      switch (reader.readByte()) {
+        case 0:
+          field0 = reader.read();
+        case 1:
+          field1 = reader.read();
+        case 2:
+          field2 = reader.read();
+        case 3:
+          field3 = reader.read();
+        case 4:
+          field4 = reader.read();
+        case 5:
+          field5 = reader.read();
+        default:
+          reader.read();
+      }
+    }
     return AppSettings()
-      ..bottomNavContentAligment = fields[0] == null
-          ? 2
-          : (fields[0] as num).toInt()
-      ..bottomNavAligment = fields[1] as AlignmentMini?
-      ..bottomNavStretch = fields[2] == null ? 1 : (fields[2] as num).toInt()
-      ..navItems = (fields[3] as List?)?.cast<NavItem>();
+      ..bottomNavContentAligment = field0 == null ? 2 : (field0 as num).toInt()
+      ..bottomNavAligment = field1 as AlignmentMini?
+      ..bottomNavStretch = field2 == null ? 1 : (field2 as num).toInt()
+      ..navItems = (field3 as List?)?.cast<NavItem>()
+      ..appThemeType = field4 as AppThemeType?
+      ..localy = field5 as String?;
   }
 
   @override
   void write(BinaryWriter writer, AppSettings obj) {
     writer
-      ..writeByte(4)
+      ..writeByte(6)
       ..writeByte(0)
       ..write(obj.bottomNavContentAligment)
       ..writeByte(1)
@@ -36,7 +52,11 @@ class AppSettingsAdapter extends TypeAdapter<AppSettings> {
       ..writeByte(2)
       ..write(obj.bottomNavStretch)
       ..writeByte(3)
-      ..write(obj.navItems);
+      ..write(obj.navItems)
+      ..writeByte(4)
+      ..write(obj.appThemeType)
+      ..writeByte(5)
+      ..write(obj.localy);
   }
 
   @override
