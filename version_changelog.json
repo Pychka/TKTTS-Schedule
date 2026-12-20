@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.0.0",
+    "date": "2026-12-20",
+    "changes": {
+      "ru": "## Что нового в v1.0.0\r\n\r\n### Кроссплатформенность\r\nДобавлена поддержка Линукс.\r\n\r\n### Темы и локализация\r\nПеренос UI с сырых значений на темы и словари локализаций.\r\nДобавлено:\r\n- `Светло-синяя` и `Тёмно-синяя` темы;\r\n- смена тем в настройках, блок `Оформление` (поддержка системной темы);\r\n- поддержка английского языка;\r\n- смена языка в настройках, блок `Оформление` (поддержка системного языка);\r\n\r\n### Прочие нововведения и исправления:\r\n- исправление десинхронизации выбранного объекта для просмотра расписания при плохом соединении;\r\n- исправление некорректных оповещений о \"изменениях\" в расписании, когда пара не имеет учителя или аудиторию;\r\n- удаление изображения из кэша после отправки в другое приложение, чтобы не засорять память устройства.\r\n- исправление отображения и обработки действий `Закрепить`/`Открепить` при зажатии объекта расписания в поиске.\r\n\r\n**Полный список изменений**: https://github.com/Pychka/TKTTS_Schedule/compare/v0.9.4...v1.0.0\r\n",
+      "en": "## What's New in v1.0.0\r\n\r\n### Cross-platform\r\nImplement Linux version\r\n\r\n### Themes and Localization\r\nMigrate the UI to themes and localization dictionaries.\r\nAdd:\r\n- `Light blue` and `Dark blue` themes;\r\n- theme switching in the `Design` settings block (including a system theme option);\r\n- support English;\r\n- language switching in the `Design` settings block (including a system language option).\r\n\r\n### Minor Improvements & Fixes:\r\n- fixed desync of the selected schedule object on poor network connection;\r\n- fixed incorrect schedule change notifications when lesson has not teacher or auditory;\r\n- clean cached shared images after sharing so they do not clutter device storage;\r\n- fixed display and handling `pin`/`unpin` actions when the taskbar has been cleared.\r\n\r\n**Full Changelog**: https://github.com/Pychka/TKTTS_Schedule/compare/v0.9.4...v1.0.0"
+    }
+  },
+  {
     "version": "0.9.4",
     "date": "2026-12-15",
     "changes": {
@@ -99,24 +107,24 @@
     "version": "0.7.0",
     "date": "2026-11-18",
     "changes": {
-      "ru": "",
-      "en": ""
+      "ru": "## Что нового в v0.7.0\r\n\r\n### Дизайн и вычисления\r\n- добавлено вычисление позиции и размера карточки дня;\r\n- исправлен баг в расписании аудитории, когда отображалось название аудитории вместо названия группы;\r\n\r\n### Прочие изменения и задатки на будущее\r\n- добавлена дата загрузки для расписания: преподавателей, групп и аудиторий;\r\n- добавлен новый тип отображения: `Отдельные дни`.\r\n\r\n**Полный список изменений**: https://github.com/Pychka/TKTTS-Schedule/compare/v0.6.0...v0.7.0",
+      "en": "## What's New in v0.7.0\r\n\r\n### Design and calculations\r\n- added position and calculation for the day card;\r\n- fixed a bug in classroom schedule, when auditory name was displayed instead of the  group name.\r\n\r\n### Minor changes and features\r\n- added a load date for teacher, group and classroom schedules;\r\n- added a new display mode: `Single day`. \r\n\r\n**Full Changelog**: https://github.com/Pychka/TKTTS-Schedule/compare/v0.6.0...v0.7.0"
     }
   },
   {
     "version": "0.6.0",
     "date": "2026-11-07",
     "changes": {
-      "ru": "",
-      "en": ""
+      "ru": "## Что нового в v0.6.0\r\n\r\n### Ошибки загрузки расписания\r\nДобавлена обработка и показ ошибок загрузки расписания.\r\n\r\n### Дизайн\r\n- уменьшение горизонтальных отступов у меню поиска и панели задач;\r\n- добавление отступа снизу для панели задач;\r\n- объединение времени и номера пары в одну строку.\r\n\r\n**Полный список изменений**: https://github.com/Pychka/TKTTS-Schedule/compare/v0.5.0...v0.6.0",
+      "en": "## What's New in v0.6.0\r\n\r\n### Upload schedule errors\r\nAdd handle and display upload schedule errors.\r\n\r\n### Design\r\n- reduce horizontal margins for the search bar and taskbar;\r\n- added a bottom margin to the taskbar;\r\n- combined the lesson time and number into a single line.\r\n\r\n**Full Changelog**: https://github.com/Pychka/TKTTS-Schedule/compare/v0.5.0...v0.6.0"
     }
   },
   {
     "version": "0.5.0",
     "date": "2026-10-19",
     "changes": {
-      "ru": "",
-      "en": ""
+      "ru": "## Что нового в v0.5.0\r\n\r\n### Основной функционал\r\n- просмотр расписания;\r\n- смена режима отображения (`Полностью`, `С текущего дня`, `Текущий день`);\r\n- кэширование расписания;\r\n- добавление групп, преподавателей, аудиторий в избранное.\r\n\r\n**Полный список изменений**: https://github.com/Pychka/TKTTS-Schedule/commits/v0.5.0",
+      "en": "## What's New in v0.5.0\r\n\r\n### Main features\r\n- view the schedule;\r\n- switching display mode (Full, From today, Today);\r\n- schedule caching;\r\n- add groups, teachers, or classrooms to favorites.\r\n\r\n**Full Changelog**: https://github.com/Pychka/TKTTS_Schedule/commits/v0.5.0"
     }
   }
 ]
