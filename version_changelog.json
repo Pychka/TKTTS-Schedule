@@ -99,8 +99,8 @@
     "version": "0.7.1",
     "date": "2026-11-18",
     "changes": {
-      "ru": "",
-      "en": ""
+      "ru": "## Что нового в v0.7.1\r\n\r\n### UX и исправление\r\n- добавлена история поиска;\r\n- добавлена возможность запуска с последнего действия прошлой сессии;\r\n- исправлен баг с отсутствием отображения имени преподавателя/группы/аудитории при выборе не через `Меню поиска`.\r\n\r\n**Полный список изменений**: https://github.com/Pychka/TKTTS-Schedule/compare/v0.7.0...v0.7.1",
+      "en": "# What's New in v0.7.1\r\n\r\n### UX and fix\r\n- added search history;\r\n- added ability to restore the last session on startup;\r\n- fixed a bug where the selected teacher, group, or auditory name was not displayed when chosen outside the `SearchBar`.\r\n\r\n**Full Changelog**: https://github.com/Pychka/TKTTS-Schedule/compare/v0.7.0...v0.7.1"
     }
   },
   {
