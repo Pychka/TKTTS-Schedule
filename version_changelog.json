@@ -75,24 +75,24 @@
     "version": "0.8.0",
     "date": "2026-11-21",
     "changes": {
-      "ru": "",
-      "en": ""
+      "ru": "## Что нового в v0.8.0\r\n\r\n### Фоновая синхронизация и оповещения (Android)\r\n- фоновое обновление расписания для избранного;\r\n- оповещения об изменениях пар в избранном;\r\n- экран настроек с выбором интервала обновлений.\r\n\r\n### Оптимизация и исправления\r\n- проверка коллизий при обновлении данных (исключает ложные оповещения и экономит до 40% памяти);\r\n- убран лишний слой БД при обновлении избранного;\r\n- исправлена привязка пар к аудиториям и парсинг времени/дня недели;\r\n- замена тестового времени на реальное.\r\n\r\n**Полный список изменений**: https://github.com/Pychka/TKTTS_Schedule/compare/v0.7.3...v0.8.0",
+      "en": "## What's New in v0.8.0\r\n\r\n### Background Sync & Notifications (Android)\r\n- background schedule updates for favorites;\r\n- notifications of lesson changes in favorites;\r\n- settings screen with update interval picker.\r\n\r\n### Optimization & Fixes\r\n- collision checks on data updates (prevents false notifications and saves up to 40% of app storage);\r\n- removed unnecessary DB layer when updating favorites;\r\n- fixed unattached lessons in auditory schedule and lesson time/weekday parsing;\r\n- replaced mock time with real device time.\r\n\r\n**Full Changelog**: https://github.com/Pychka/TKTTS_Schedule/compare/v0.7.3...v0.8.0"
     }
   },
   {
     "version": "0.7.3",
     "date": "2026-11-20",
     "changes": {
-      "ru": "",
-      "en": ""
+      "ru": "## Что нового в v0.7.3\r\n\r\n### Редизайн расписания\r\n- изменён формат отображения: вместо отдельных блоков на каждую пару теперь один общий блок на весь день;\r\n- добавлено определение и подсветка текущей пары для быстрого поиска;\r\n- добавлено динамическое вычисление размеров карточек под размер экрана.\r\n\r\n### Полировка UI и исправления\r\n- убран лишний слой размытия в меню поиска, из-за которого слои накладывались друг на друга;\r\n- изменены размеры текста и подсказки в поиске;\r\n- обновлены размеры иконок, тень выбранной кнопки и иконки расписания в нижней панели.\r\n\r\n**Полный список изменений**: https://github.com/Pychka/TKTTS-Schedule/compare/v0.7.2...v0.7.3",
+      "en": "## What's New in v0.7.3\r\n\r\n### Schedule redesign\r\n- changed layout from separate lesson blocks to a single unified card per day;\r\n- added detection and highlighting for the current lesson;\r\n- added dynamic container sizing based on screen size.\r\n\r\n### UI polish and fixes\r\n- removed an extra blur wrapper in the search bar to fix overlapping layers;\r\n- resized query text and hint in the search bar;\r\n- resized icons, updated selected button shadow, and changed schedule icons in the navigation menu.\r\n\r\n**Full Changelog**: https://github.com/Pychka/TKTTS-Schedule/compare/v0.7.2...v0.7.3"
     }
   },
   {
     "version": "0.7.2",
-    "date": "2026-11-19",
+    "date": "2026-11-18",
     "changes": {
-      "ru": "",
-      "en": ""
+      "ru": "## Что нового в v0.7.2\r\n\r\n### Дизайн\r\n- перемещена иконка моделей расписания справа на лево;\r\n- новое меню поиска;\r\n- отцентрован заголовок подгрупп в расписании аудиторий/учителей.\r\n\r\n### Вычисление и исправление\r\n- добавлено динамическое вычисление размера навигационных кнопок;\r\n- исправлена ошибка с отображением анимации загрузки, когда меняется выбранная модель расписания.\r\n\r\n**Полный список изменений**: https://github.com/Pychka/TKTTS-Schedule/compare/v0.7.1...v0.7.2",
+      "en": "## What's New in v0.7.2\r\n\r\n### Design\r\n- move schedule model icon from the right to the left;\r\n- center-aligned title of subgroup in auditory/teacher schedule. \r\n\r\n### Calculation and fix\r\n- added dynamic size calculation of nav buttons;\r\n- new search menu;\r\n- fixed bug with display loading animation when selection changed.\r\n\r\n**Full Changelog**: https://github.com/Pychka/TKTTS-Schedule/compare/v0.7.1...v0.7.2\r\n"
     }
   },
   {
