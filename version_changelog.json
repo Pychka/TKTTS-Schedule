@@ -43,24 +43,24 @@
     "version": "0.8.6",
     "date": "2026-12-02",
     "changes": {
-      "ru": "",
-      "en": ""
+      "ru": "## Что нового в v0.8.6\r\n\r\n### Отправка и импорт расписания\r\n- добавлена отправка расписания в виде картинки или зашифрованного файла `*.tktts`;\r\n- добавлен импорт расписания из файла, которым поделился другой пользователь (работает на всех платформах).\r\n\r\n### Windows и исправления\r\n- добавлены фоновое обновление расписания и уведомления об изменениях для Windows;\r\n- исправлена путаница с диапазонами дат;\r\n- улучшена гибкость настроек нижней панели и обновлены цвета.\r\n\r\n**Полный список изменений**: https://github.com/Pychka/TKTTS-Schedule/compare/v0.8.4...v0.8.6",
+      "en": "## What's New in v0.8.6\r\n\r\n### Schedule sharing & import\r\n- added schedule sharing as an image or an encrypted `*.tktts` file;\r\n- added schedule import from files shared by other users across platforms.\r\n\r\n### Windows & fixes\r\n- added background schedule updates and change notifications for Windows;\r\n- fixed incorrect date ranges;\r\n- made the taskbar layout more flexible and updated colors.\r\n\r\n**Full Changelog**: https://github.com/Pychka/TKTTS-Schedule/compare/v0.8.4...v0.8.6"
     }
   },
   {
     "version": "0.8.4",
     "date": "2026-12-01",
     "changes": {
-      "ru": "",
-      "en": ""
+      "ru": "## Что нового в v0.8.4\r\n\r\n### Отправка расписания\r\n- добавлена отправка расписания текстом (за сегодня, за выбранный день или целиком).\r\n\r\n### Улучшения и исправления\r\n- улучшен поиск: теперь он находит нужный результат, даже если допустить опечатку;\r\n- добавлена настройка выравнивания кнопок в нижней панели;\r\n- убран лишний заголовок с датой в карточке дня при просмотре одного дня;\r\n- уменьшен футер в карточке пары при наличии подгрупп и улучшен контраст текущей пары;\r\n- поправлен баг с рассинхроном выбранной модели и сбросом фонового обновления при запуске.\r\n\r\n**Полный список изменений**: https://github.com",
+      "en": "## What's New in v0.8.4\r\n\r\n### Schedule sharing\r\n- added schedule sharing as plain text (for today, a selected day, or the whole schedule).\r\n\r\n### Improvements & fixes\r\n- upgraded search matching to tolerate typos;\r\n- added bottom navigation bar alignment settings;\r\n- hidden redundant date header in day cards when viewing a single day;\r\n- made lesson card footer more compact when subgroups are shown and improved current lesson contrast;\r\n- fixed selected model desync and background task recreation on app startup.\r\n\r\n**Full Changelog**: https://github.com"
     }
   },
   {
     "version": "0.8.2",
     "date": "2026-11-22",
     "changes": {
-      "ru": "",
-      "en": ""
+      "ru": "## Что нового в v0.8.2\r\n\r\n### Режим одного дня\r\n- добавлен режим просмотра расписания на один день с выбором даты в шапке;\r\n- сохранение выбранной даты и режима просмотра в истории.\r\n\r\n### Улучшения и исправления\r\n- добавлена кнопка скрытия списка результатов поиска;\r\n- настройки переведены в вид карточек на одном экране;\r\n- улучшена читаемость текста на полупрозрачном фоне и поправлена ширина блоков.\r\n\r\n**Полный список изменений**: https://github.com/Pychka/TKTTS-Schedule/compare/v0.8.1...v0.8.2",
+      "en": "## What's New in v0.8.2\r\n\r\n### Single-day mode\r\n- added single-day schedule view with a date picker in the header;\r\n- save selected date and view mode in history.\r\n\r\n### Improvements & fixes\r\n- added a button to hide the search results list;\r\n- migrated settings to a card-block layout on a single screen;\r\n- improved text readability on translucent containers and fixed block widths.\r\n\r\n**Full Changelog**: https://github.com/Pychka/TKTTS-Schedule/compare/v0.8.1...v0.8.2"
     }
   },
   {
