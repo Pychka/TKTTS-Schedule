@@ -19,7 +19,7 @@
     "version": "0.9.3",
     "date": "2026-12-12",
     "changes": {
-      "ru": "## Что нового в v0.9.3\r\n\r\n### Автообновление на Windows\r\nДобавил автоматическую проверку обновлений и скачивание `.rar` архива для Windows.\r\nТакже поправил сравнение версий, чтобы проверялись все числа, а не просто неравенство строк.\r\n\r\n### Мелкие улучшения и фиксы:\r\n- сделал удаление закрепленных моделей с нижней панели удобнее;\r\n- убрал пустые отступы по бокам на экране расписания;\r\n- пофиксил ошибку проверки обновлений до загрузки сети;\r\n- обновил README: добавил полный список возможностей и инструкции по установке.\r\n**Полный список изменений**: https://github.com/Pychka/TKTTS_Schedule/compare/v0.9.2...v0.9.3",
+      "ru": "## Что нового в v0.9.3\r\n\r\n### Автообновление на Windows\r\nДобавил автоматическую проверку обновлений и скачивание `.rar` архива для Windows.\r\nТакже поправил сравнение версий, чтобы проверялись все числа, а не просто неравенство строк.\r\n\r\n### Мелкие улучшения и фиксы:\r\n- сделал удаление закрепленных моделей с нижней панели удобнее;\r\n- убрал пустые отступы по бокам на экране расписания;\r\n- пофиксил ошибку проверки обновлений до загрузки сети;\r\n- обновил README: добавил полный список возможностей и инструкции по установке.\r\n\r\n**Полный список изменений**: https://github.com/Pychka/TKTTS_Schedule/compare/v0.9.2...v0.9.3",
       "en": "## What's New in v0.9.3\r\n\r\n### Windows auto-update\r\nAdded automatic update checks and `.rar` archive downloading for Windows.\r\nAlso fixed version comparison to check all numbers instead of simple inequality.\r\n\r\n### Minor Improvements & Fixes:\r\n- made removing pinned schedules from the taskbar easier;\r\n- removed empty side gaps on the schedule screen;\r\n- fixed update checks failing before the network finishes loading;\r\n- updated README with all features and setup steps.\r\n\r\n**Full Changelog**: https://github.com/Pychka/TKTTS_Schedule/compare/v0.9.2...v0.9.3"
     }
   },
@@ -27,16 +27,16 @@
     "version": "0.9.2",
     "date": "2026-12-08",
     "changes": {
-      "ru": "",
-      "en": ""
+      "ru": "## Что нового в v0.9.2\r\n\r\n### Обновления приложения\r\n- приложение теперь само проверяет наличие новой версии при запуске и предлагает её установить.\r\n\r\n### Расписание\r\n- расписание можно обновить жестом «потянуть вниз»;\r\n- текст подстраивается под размер экрана, поэтому расписание читается комфортнее на любом устройстве;\r\n- скрыты незаполненные подгруппы в карточке пары.\r\n\r\n### Профиль и доступность\r\n- добавлен экран «Профиль»: можно очистить настройки, историю и пользовательские предпочтения;\r\n- у кнопок нижней панели появились подписи;\r\n- добавлены описания для экранных дикторов;\r\n- обновлены шрифты и цвета приложения.\r\n\r\n### Нижняя панель\r\n- закреплённые элементы теперь можно ставить в нужное место панели (после основных кнопок).\r\n\r\n**Полный список изменений**: https://github.com/Pychka/TKTTS-Schedule/compare/v0.9.0...v0.9.2",
+      "en": "## What's New in v0.9.2\r\n\r\n### App updates\r\n- the app now checks for a new version on startup and offers to install it.\r\n\r\n### Schedule\r\n- the schedule can be refreshed with a pull-down gesture;\r\n- text now scales to the screen size, so the schedule is comfortable to read on any device;\r\n- empty subgroups are hidden in lesson cards.\r\n\r\n### Profile and accessibility\r\n- added a Profile screen to clear app settings, history, and user preferences;\r\n- bottom navigation buttons now have labels;\r\n- added descriptions for screen readers;\r\n- updated app fonts and colors.\r\n\r\n### Bottom navigation\r\n- pinned items can now be placed at a specific position in the bar (after the main buttons).\r\n\r\n**Full Changelog**: https://github.com/Pychka/TKTTS-Schedule/compare/v0.9.0...v0.9.2"
     }
   },
   {
     "version": "0.9.0",
     "date": "2026-12-04",
     "changes": {
-      "ru": "",
-      "en": ""
+      "ru": "## Что нового в v0.9.0\r\n\r\n### Панель задач\r\n- выбранный режим панели задач теперь можно закрепить, чтобы он не менялся сам.\r\n\r\n### Расписание\r\n- карточки пар стали аккуратнее: скругление только по внешнему краю, ровные отступы;\r\n- исправлено растяжение последней карточки в списке;\r\n- названия предметов стали читабельнее за счёт подобранной насыщенности шрифта.\r\n\r\n### Прочее\r\n- обновлены цвета некоторых элементов интерфейса.\r\n\r\n**Полный список изменений**: https://github.com/Pychka/TKTTS-Schedule/compare/v0.8.6...v0.9.0",
+      "en": "## What's New in v0.9.0\r\n\r\n### Taskbar\r\n- the selected taskbar mode can now be pinned so it no longer resets by itself.\r\n\r\n### Schedule\r\n- lesson cards look cleaner: rounding is applied only to the outer edge, with even margins;\r\n- fixed stretching of the last card in the list;\r\n- lesson subject names are easier to read thanks to adjusted font weight.\r\n\r\n### Other\r\n- updated colors of several interface elements.\r\n\r\n**Full Changelog**: https://github.com/Pychka/TKTTS-Schedule/compare/v0.8.6...v0.9.0"
     }
   },
   {
