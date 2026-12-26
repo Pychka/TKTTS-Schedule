@@ -78,7 +78,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get file => 'File';
 
   @override
-  String get fromToday => 'From today';
+  String get fromToday => 'Since today';
 
   @override
   String get hour => 'h.';

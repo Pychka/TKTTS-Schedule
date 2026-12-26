@@ -102,7 +102,7 @@ class DayCard extends StatelessWidget {
                 final double minLessonWidth = getSize(maxWidth, cardWidth, screenSpace: 0, space: 22.0);
 
                 final int rawCols = (cardWidth + minSpacing) ~/ (minLessonWidth + minSpacing);
-                final int maxColumns = rawCols < 1 ? 1 : rawCols;
+                final int maxColumns = (rawCols < 1 ? 1 : rawCols).clamp(0, lessons.length);
 
                 final double actualLessonWidth = (cardWidth - minSpacing * (maxColumns - 1)) / maxColumns;
                 final double actualSpacing = maxColumns > 1 ? minSpacing : 0.0;
@@ -123,7 +123,7 @@ class DayCard extends StatelessWidget {
                           ...rowLessons.mapIndexed((colIndex, lesson) {
                             final column = colIndex + 1;
                             final isCurrent = lesson.isCurrent();
-                             final isLastInIncompleteRow = (colIndex == rowLessons.length - 1) && (rowLessons.length < maxColumns);
+                            final isLastInIncompleteRow = (colIndex == rowLessons.length - 1) && (rowLessons.length < maxColumns);
                             final radius = BorderRadius.only(
                               topLeft: Radius.circular(column == 1 && row == 1 && showTop ? rad : 0.0),
                               topRight: Radius.circular(row == 1 && column == maxColumns && showTop ? rad : 0.0),

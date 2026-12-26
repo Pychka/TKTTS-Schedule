@@ -292,24 +292,31 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             backgroundColor: colorScheme.surface, 
             extendBody: true,
             body: IndexedStack(
-              index: _currentIndex,
+              index: _currentIndex.clamp(0, currentNavItems.length),
               children: _screens,
             ),
             bottomNavigationBar: ListenableBuilder(
               listenable: SessionInfo.instance,
               builder:(context, child) {
-                final extraItems = SessionInfo.instance.appSettings.navItems;
-                currentNavItems = extraItems != null 
-                  ? [..._buildNavItems(context), ...extraItems] 
-                  : _buildNavItems(context);
+                final pinnedItems = SessionInfo.instance.appSettings.navItems ?? [];
+
+                final baseItems = _buildNavItems(context);
+
+                currentNavItems = [
+                  baseItems[0],
+                  ...pinnedItems,
+                  baseItems[1],
+                  baseItems[2],
+                ];
                 return MenuComponent(
                   navItems: currentNavItems,
                   selectedIndex: _selectedNavIndex,
                   onTap: (index) {
                     final obj = currentNavItems[index];
+                    final screenIndex = baseItems.indexWhere((b) => b.title == obj.title);
                     if(obj.obj == null){
                       setState(() {
-                        _currentIndex = index;
+                        _currentIndex = screenIndex != -1 ? screenIndex : 0;
                         _selectedNavIndex = index;
                       });
                     }

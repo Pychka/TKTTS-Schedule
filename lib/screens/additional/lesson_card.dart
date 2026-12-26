@@ -44,20 +44,11 @@ class _LessonCardState extends State<LessonCard> {
         clipBehavior: Clip.antiAlias,
         color: isHighlighted ? colors.primary : Colors.transparent,
         child: MergeSemantics(
-          child: InkWell(
-            onTapDown: (details) {
-              setState(() {
-                _isSelected = true;
-              });
-            },
-            onTapUp: (details) {
-              setState(() {
-                _isSelected = false;
-              });
-            },
-            
-            splashColor: Colors.transparent,
-            highlightColor: colors.primary,
+          child: Listener(
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: (_) => setState(() => _isSelected = true),
+            onPointerUp: (_) => setState(() => _isSelected = false),
+            onPointerCancel: (_) => setState(() => _isSelected = false),
             child: Padding(
               padding: const EdgeInsets.all(10),
               child: Column(

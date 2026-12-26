@@ -8,6 +8,7 @@ class WheelPickerV2<T> extends StatefulWidget {
   final double textScale;
   final BorderRadius borderRadius;
   final ValueChanged<T> onChanged;
+  final Color? baseColor;
   final String Function(T value) labelBuilder;
 
   const WheelPickerV2({
@@ -19,6 +20,7 @@ class WheelPickerV2<T> extends StatefulWidget {
     required this.borderRadius,
     this.fontSize = 16,
     this.textScale = 1.0,
+    this.baseColor
   });
 
   @override
@@ -117,7 +119,7 @@ class _WheelPickerV2State<T> extends State<WheelPickerV2<T>> {
                         widget.labelBuilder(value),
                         textScaler: TextScaler.linear(widget.textScale),
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: isSelected ? theme.colorScheme.onPrimary : theme.colorScheme.onSurface,
+                          color: isSelected ? theme.colorScheme.onPrimary : widget.baseColor ?? theme.colorScheme.onSurface,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal
                         )
                       ),

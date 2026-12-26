@@ -195,6 +195,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
       onTap: () {
         Navigator.pop(popupContext, value);
       },
+      mouseCursor: SystemMouseCursors.click,
       borderRadius: buttonRadius,
       child: Container(
         width: double.infinity,
@@ -205,6 +206,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
           textScaler: scaler,
           style: theme.textTheme.bodyMedium?.copyWith(
             fontWeight: isSelected ? FontWeight.w900 : FontWeight.bold,
+            color: colors.onPrimary
           ),
         ),
       ),

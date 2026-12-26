@@ -10,13 +10,13 @@ class AppThemes {
         useMaterial3: true,
         scaffoldBackgroundColor: AppPalette.iceBgLight,
         colorScheme: const ColorScheme.light(
-          primary: Color(0xFF3FA2FF),
+          primary: Color(0xFF2897FF),
           onPrimary: Color(0xFFFFFFFF),
           primaryContainer: Color(0xFFBAE0FF),
           onPrimaryContainer: Color(0xFF0A3A66),
           secondary: Color(0xFF68B6FF),
           onSecondary: Color(0xFFFFFFFF),
-          secondaryContainer: Color(0xBE6AB7FF),
+          secondaryContainer: Color(0xBC41A3FF),
           surface: Color(0xFFF3F9FF),
           surfaceContainer: Color(0xFFE5F1FD),
           surfaceContainerHighest: Color(0xFFD0E6FC),
@@ -101,6 +101,7 @@ class AppThemes {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(5),
       ),
+      enabledMouseCursor: SystemMouseCursors.click,
       foregroundColor: foregroundColor,
       highlightColor: highlightColor,
       minimumSize: Size.square(45),

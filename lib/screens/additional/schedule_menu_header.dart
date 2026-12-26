@@ -64,13 +64,14 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
                     onChanged: (value) {
                       SessionInfo.instance.scheduleService.selectedDate = value;
                     },
+                    baseColor: colors.onPrimary,
                     labelBuilder: (value) => DateFormat('dd E').format(value)
                   ),
                 ),
               ],
               if(model.receiptType == ReceiptType.db) ...[
                 Divider(
-                  color: colors.onSurfaceVariant,
+                  color: colors.onPrimary,
                   thickness: 0.8,
                   height: 1.6,
                 ),
@@ -81,7 +82,7 @@ class _ScheduleMenuHeaderState extends State<ScheduleMenuHeader> with WidgetsBin
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w900,
-                      color: colors.onSurfaceVariant
+                      color: colors.onPrimary
                     ),
                   ),
                 )

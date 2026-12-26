@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -68,6 +70,7 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = Platform.isWindows || Platform.isLinux;
     final theme = Theme.of(context);
     colors = theme.colorScheme;
     final scaler = TextScaler.linear(widget.textScale);
@@ -157,68 +160,70 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                   curve: Curves.easeInOut,
                   alignment: Alignment.topCenter, 
                   child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Divider(height: 1, color: Colors.white54),
-                          ConstrainedBox(
-                            constraints: BoxConstraints(maxHeight: 260),
-                            child: objectsToShow.isEmpty
-                                ? Padding(
-                                    padding: EdgeInsets.all(16.0),
-                                    child: Text(
-                                      l10n.notFound,
-                                      style: TextStyle(color: colors.onPrimary, fontSize: scaler.scale(16)),
-                                    ),
-                                  )
-                                : ListView.builder(
-                                    shrinkWrap: true,
-                                    padding: EdgeInsets.symmetric(vertical: 4),
-                                    itemCount: objectsToShow.length,
-                                    itemBuilder: (context, index) {
-                                      final group = objectsToShow[index];
-                                      return ListTile(
-                                        dense: true,
-                                        splashColor: const Color(0x663FA2FF),
-                                        title: MouseRegion(
-                                          cursor: SystemMouseCursors.click,
-                                            child: GestureDetector(
-                                              onLongPressStart: (details) => 
-                                                _showContextMenu(context, details.globalPosition, group, l10n)
-                                              ,
-                                              child: Text(
-                                                group.name,
-                                                textScaler: scaler,
-                                                style: TextStyle(
-                                                  color: colors.onPrimary,
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                            )
-                                        ),
-                                        contentPadding: EdgeInsetsDirectional.only(start: 16.0, end: 5),
-                                        trailing: IconButton(
-                                          iconSize: scaler.scale(20),
-                                          onPressed: () async {
-                                            await SessionInfo.instance.userInfo.addFavorite(group);
-                                            if (mounted) {
-                                              setState(() {});
-                                            }
-                                          },
-                                          tooltip: l10n.addToFavorite,
-                                          icon: _getFavoriteIcon(group),
-                                          style: theme.iconButtonTheme.style?.copyWith(
-                                            backgroundColor: const WidgetStatePropertyAll<Color>(Color(0x00FFFFFF)),
-                                            overlayColor: const WidgetStatePropertyAll<Color>(Color(0x00FFFFFF)),
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Divider(height: 1, color: Colors.white54),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxHeight: 260),
+                        child: objectsToShow.isEmpty
+                          ? Padding(
+                              padding: EdgeInsets.all(16.0),
+                              child: Text(
+                                l10n.notFound,
+                                style: TextStyle(color: colors.onPrimary, fontSize: scaler.scale(16)),
+                              ),
+                            )
+                          : ListView.builder(
+                              shrinkWrap: true,
+                              itemCount: objectsToShow.length,
+                              itemBuilder: (context, index) {
+                                final group = objectsToShow[index];
+                                return ListTile(
+                                  dense: true,
+                                  splashColor: const Color(0x663FA2FF),
+                                  title: MouseRegion(
+                                    cursor: SystemMouseCursors.click,
+                                      child: GestureDetector(
+                                        onLongPressStart: isDesktop
+                                          ? null
+                                          : (details) => _showContextMenu(context, details.globalPosition, group, l10n),
+                                        onSecondaryTapUp: isDesktop
+                                          ? (details) => _showContextMenu(context, details.globalPosition, group, l10n)
+                                          : null,
+                                        child: Text(
+                                          group.name,
+                                          textScaler: scaler,
+                                          style: TextStyle(
+                                            color: colors.onPrimary,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
                                           ),
                                         ),
-                                        onTap: () async {
-                                          _close();
-                                          await SessionInfo.instance.scheduleService.uploadSchedule(object: group);
-                                        },
-                                      );
-                                    },
+                                      )
                                   ),
+                                  contentPadding: EdgeInsetsDirectional.only(start: 16.0, end: 5),
+                                  trailing: IconButton(
+                                    iconSize: scaler.scale(20),
+                                    onPressed: () async {
+                                      await SessionInfo.instance.userInfo.addFavorite(group);
+                                      if (mounted) {
+                                        setState(() {});
+                                      }
+                                    },
+                                    tooltip: l10n.addToFavorite,
+                                    icon: _getFavoriteIcon(group, colors),
+                                    style: theme.iconButtonTheme.style?.copyWith(
+                                      backgroundColor: const WidgetStatePropertyAll<Color>(Color(0x00FFFFFF)),
+                                      overlayColor: const WidgetStatePropertyAll<Color>(Color(0x00FFFFFF)),
+                                    ),
+                                  ),
+                                  onTap: () async {
+                                    _close();
+                                    await SessionInfo.instance.scheduleService.uploadSchedule(object: group);
+                                  },
+                                );
+                              },
+                            ),
                           ),
                         ],
                       )
@@ -241,14 +246,14 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
   }
 
   
-  Icon _getFavoriteIcon(ScheduleObject obj){
+  Icon _getFavoriteIcon(ScheduleObject obj, ColorScheme colors){
     final any = SessionInfo.instance.userInfo.isFavorite(obj);
     return Icon(
       any ? Icons.favorite_sharp
           : Icons.favorite_outline,
       color:
         any ? Color(0xEFff0284)
-        : Colors.grey
+        : colors.onPrimaryContainer
       );
   }
   

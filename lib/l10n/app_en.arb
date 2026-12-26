@@ -21,7 +21,7 @@
   "darkBlue": "Dark blue",
   "design": "Design",
   "file": "File",
-  "fromToday": "From today",
+  "fromToday": "Since today",
   "hour": "h.",
   "scheduleUpdateGroup": "Schedule update for group {name}",
   "scheduleUpdateAuditory": "Schedule update for room {name}",

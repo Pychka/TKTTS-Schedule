@@ -36,9 +36,9 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
   final TextScaler textScaler = TextScaler.linear(1.0);
   double itemWidth = 50;
   late List<NavItem> items;
-  final GlobalKey _rowKey = GlobalKey();
   late ColorScheme colors;
   int _selectedIndex = 0;
+  final GlobalKey _rowKey = GlobalKey();
   int? _lastItemsLength;
   int? _draggingIndex;
 
@@ -208,8 +208,8 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
                                           final centerDx = localPosition.dx + (itemWidth / 2) - startOffset;
                                           final rawIndex = (centerDx / slotWidth).floor();
 
-                                          final maxIndex = (items.length - 1).clamp(3, items.length);
-                                          final int newIndex = rawIndex.clamp(3, maxIndex);
+                                          final maxIndex = items.length - 3;
+                                          final int newIndex = rawIndex.clamp(1, maxIndex);
 
                                           if (oldIndex != newIndex) {
                                             setState(() {
@@ -224,8 +224,8 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
                                                 _selectedIndex++;
                                               }
                                             });
-
-                                            SessionInfo.instance.moveNavItem(oldIndex - 3, newIndex - 3);
+                                            debugPrint('$oldIndex $newIndex');
+                                            SessionInfo.instance.moveNavItem(oldIndex - 1, newIndex - 1);
                                             await StorageService.instance.saveAppSettings(SessionInfo.instance.appSettings);
                                             
                                           }
@@ -242,7 +242,7 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
                                                 final item = items[index];
                                                 final isSelected = _selectedIndex == index;
                                                 final text = item.obj?.name ?? item.title;
-                                                final isCustom = index >= 3;
+                                                final isCustom = item.obj != null;
 
 
                                                 Widget buttonContent = getButtonContext(
@@ -368,7 +368,7 @@ class _MenuComponentState extends State<MenuComponent> with WidgetsBindingObserv
           width: 0,
           color: Colors.transparent,
         ),
-        color: (index < 3 || _draggingIndex == null) ? Colors.transparent : _draggingIndex == index ? colors.surfaceContainerHighest : colors.primaryContainer,
+        color: (item.obj == null || _draggingIndex == null) ? Colors.transparent : _draggingIndex == index ? colors.surfaceContainerHighest : colors.primaryContainer,
         borderRadius: buttonBorderRadius,
       ),
       child: Opacity(
