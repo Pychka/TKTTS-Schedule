@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tktts_schedule/combo_box_item.dart';
+import 'package:tktts_schedule/screens/additional/combo_box.dart';
 import 'package:tktts_schedule/screens/additional/wheel_picker_v2.dart';
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/theme_context_ext.dart';
@@ -19,90 +21,89 @@ class _TaskBarSettingsScreenState extends State<TaskBarSettingsScreen> with Widg
 
   @override
   Widget build(BuildContext context) {
-    final textStyle = Theme.of(context).textTheme.bodyMedium;
     final borderRadius = BorderRadius.circular(15 - 5);
     final l10n = context.l10n;
     return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 5,
       children: [
-        Padding(
-          padding: padding,
-          child: Text(
-            '${l10n.size}:',
-            style: textStyle,
-          ),
-        ),
-        WheelPickerV2(
-          borderRadius: borderRadius,
+        ComboBox(
           initialValue: SessionInfo.instance.appSettings.bottomNavStretchNotifier.value,
-          values: [MainAxisSize.min, MainAxisSize.max],
-          onChanged: (val) {
+          values: [
+            ComboBoxItem(
+              name: l10n.stretchByContent,
+              value: MainAxisSize.min
+            ),
+            ComboBoxItem(
+              name: l10n.stretchByScreen,
+              value: MainAxisSize.max
+            ),
+          ],
+          onChanged: (val){
             setState(() {
               currentValue3 = val;
             });
             SessionInfo.instance.appSettings.bottomNavStretchValue = val;
           },
-          fontSize: 18,
-          labelBuilder: (val) => switch(val){
-            MainAxisSize.min => l10n.stretchByContent,
-            MainAxisSize.max => l10n.stretchByScreen,
-          }
+          borderRadius: borderRadius,
+          baseIcon: Icons.open_in_full_rounded,
+          baseText: l10n.size,
         ),
         if(currentValue3 == MainAxisSize.max)
-          ...[
-            Padding(
-              padding: padding,
-              child: Text(
-                '${l10n.itemsLocation}:',
-                style: textStyle,
+          ComboBox(
+            initialValue: SessionInfo.instance.appSettings.bottomNavContentAligmentNotifier.value,
+            values: [
+              ComboBoxItem(
+                name: l10n.left,
+                value: MainAxisAlignment.start
               ),
-            ),
-            WheelPickerV2(
-              borderRadius: borderRadius,
-              initialValue: SessionInfo.instance.appSettings.bottomNavContentAligmentNotifier.value,
-              values: [MainAxisAlignment.start, MainAxisAlignment.center, MainAxisAlignment.end],
-              onChanged: (val) {
+              ComboBoxItem(
+                name: l10n.center,
+                value: MainAxisAlignment.center
+              ),
+              ComboBoxItem(
+                name: l10n.right,
+                value: MainAxisAlignment.end
+              ),
+            ],
+            onChanged: (val){
+              setState(() {
                 currentValue = val;
-                SessionInfo.instance.appSettings.bottomNavContentAligmentValue = val;
-              },
-              fontSize: 18,
-              labelBuilder: (val) => switch(val){
-                MainAxisAlignment.center => l10n.center,
-                MainAxisAlignment.start => l10n.left,
-                MainAxisAlignment.end => l10n.right,
-                _ => val.toString()
-              }
-            ),
-          ],
+              });
+              SessionInfo.instance.appSettings.bottomNavContentAligmentValue = val;
+            },
+            borderRadius: borderRadius,
+            baseIcon: Icons.swap_horiz_rounded,
+            baseText: l10n.itemsLocation,
+          ),
           
         if(currentValue3 == MainAxisSize.min)
-          ...[
-            Padding(
-              padding: padding,
-              child: Text(
-                '${l10n.location}:',
-                style: textStyle,
+          ComboBox(
+            initialValue: SessionInfo.instance.appSettings.bottomNavAligmentNotifier.value,
+            values: [
+              ComboBoxItem(
+                name: l10n.left,
+                value: Alignment.bottomLeft
               ),
-            ),
-            WheelPickerV2(
-              borderRadius: borderRadius,
-              initialValue: SessionInfo.instance.appSettings.bottomNavAligmentNotifier.value,
-              values: [Alignment.bottomLeft, Alignment.bottomCenter, Alignment.bottomRight],
-              onChanged: (val) {
+              ComboBoxItem(
+                name: l10n.center,
+                value: Alignment.bottomCenter
+              ),
+              ComboBoxItem(
+                name: l10n.right,
+                value: Alignment.bottomRight
+              ),
+            ],
+            onChanged: (val){
+              setState(() {
                 currentValue2 = val;
-                SessionInfo.instance.appSettings.bottomNavAligmentValue = val;
-              },
-              fontSize: 18,
-              labelBuilder: (val) => switch(val){
-                Alignment.bottomCenter => l10n.center,
-                Alignment.bottomLeft => l10n.left,
-                Alignment.bottomRight => l10n.right,
-                _ => val.toString()
-              }
-            ),
-          ],
+              });
+              SessionInfo.instance.appSettings.bottomNavAligmentValue = val;
+            },
+            borderRadius: borderRadius,
+            baseIcon: Icons.swap_horiz_rounded,
+            baseText: l10n.location,
+          ),
       ],
     );
   }

@@ -18,36 +18,56 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return LayoutBuilder(builder: (context, constraints) {
+      const horizontalPadding = 10.0;
+      const spacing = 10.0;
+      const baseItemWidth = 150.0;
+
+      final maxAvailableWidth = constraints.maxWidth - horizontalPadding;
+
+      int maxColsByScreen = ((maxAvailableWidth + spacing) / (baseItemWidth + spacing)).floor();
+      if (maxColsByScreen < 1) maxColsByScreen = 1;
+
+      final columns = maxColsByScreen.clamp(1, 3).clamp(1, widget.groups.length);
+
+      final itemWidth = getSize(baseItemWidth, maxAvailableWidth, space: spacing, screenSpace: 0);
+
+      final cardWidth = (itemWidth * columns) + (spacing * (columns - 1)) + horizontalPadding;
+
       return Padding(
-        padding: EdgeInsets.fromLTRB(5, 0, 5, 0),
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(0, 10, 0, 84),
-          child: Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: 
-              List.generate(widget.groups.length, (index) {
-                final group = widget.groups[index];
-                return SizedBox(
-                  width: getSize(400, constraints.maxWidth, space: 10, screenSpace: 10),
-                  child: Card(
-                    color: colorScheme.surfaceContainer,
+        padding: const EdgeInsets.fromLTRB(0, 10, 0, 84),
+        child: SizedBox(
+          width: cardWidth,
+          child: Card(
+            margin: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            color: colorScheme.surfaceContainer,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              child: Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
+                children: List.generate(widget.groups.length, (index) {
+                  final group = widget.groups[index];
+                  return SizedBox(
+                    width: itemWidth,
                     child: Padding(
-                      padding:  EdgeInsetsGeometry.symmetric(horizontal: 0, vertical: 8),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
+                            spacing: 12,
                             children: [
                               Padding(
-                                padding: EdgeInsetsGeometry.fromLTRB(8, 8, 8, 0), 
+                                padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
                                 child: Icon(
                                   group.icon,
                                   size: 30,
                                 ),
                               ),
-                              const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
                                   group.titleBuilder(context),
@@ -59,15 +79,14 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                               ),
                             ],
                           ),
-                          if(group.widgets.isNotEmpty)
-                            ...group.widgets
+                          if (group.widgets.isNotEmpty) ...group.widgets,
                         ],
                       ),
-                    )
-                  ),
-                );
-              }
-            )
+                    ),
+                  );
+                }),
+              ),
+            ),
           ),
         ),
       );

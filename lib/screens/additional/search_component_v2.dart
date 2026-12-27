@@ -176,7 +176,7 @@ class SearchComponentV2State extends State<SearchComponentV2> {
     );
   }
   
-  Widget  _buildGlassMenuItem(
+  Widget _buildGlassMenuItem(
     BuildContext popupContext,
     ShowType value,
     String title,
