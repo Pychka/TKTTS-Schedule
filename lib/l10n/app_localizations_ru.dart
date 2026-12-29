@@ -66,6 +66,12 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get saveSearchHistory => 'Сохранять историю поиска';
+
+  @override
+  String get ux => 'Удобство использования';
+
+  @override
   String get dark => 'Тёмная';
 
   @override

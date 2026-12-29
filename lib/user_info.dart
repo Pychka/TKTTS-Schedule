@@ -62,6 +62,11 @@ class UserInfo {
     }
   }
 
+  Future changeRoadMap(bool value) async {
+    saveRoadMapValue = value;
+    await StorageService.instance.saveUserInfo(this);
+  }
+
   Future changeSelection(ScheduleObject obj, { DateTime? selectedDate }) async {
     if(!saveRoadMap){
       return;

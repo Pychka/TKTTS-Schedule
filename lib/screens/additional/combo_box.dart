@@ -1,6 +1,4 @@
-import 'dart:ui';
 import 'package:collection/collection.dart';
-import 'package:http/retry.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tktts_schedule/combo_box_item.dart';
 import 'package:tktts_schedule/screens/additional/glass_container.dart';

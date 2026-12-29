@@ -13,6 +13,7 @@ import 'package:tktts_schedule/screens/additional/menu_component.dart';
 import 'package:tktts_schedule/screens/additional/settings/design_settings_screen.dart';
 import 'package:tktts_schedule/screens/additional/settings/task_bar_settings_sceen.dart';
 import 'package:tktts_schedule/screens/additional/settings/updates_screen.dart';
+import 'package:tktts_schedule/screens/additional/settings/ux_settings_screen.dart';
 import 'package:tktts_schedule/screens/import_schedule_screen.dart';
 import 'package:tktts_schedule/screens/profile_screen.dart';
 import 'package:tktts_schedule/screens/schedule_screen.dart';
@@ -81,6 +82,13 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             icon: Icons.download_rounded,
             widgets: [
               UpdatesScreen()
+            ]
+          ),
+          SettingsGroup(
+            titleBuilder: (context) => context.l10n.ux,
+            icon: Icons.app_registration,
+            widgets: [
+              UXSettingsScreen()
             ]
           ),
         ]

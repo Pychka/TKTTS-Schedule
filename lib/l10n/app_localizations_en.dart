@@ -66,6 +66,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get saveSearchHistory => 'Save search history';
+
+  @override
+  String get ux => 'User experience';
+
+  @override
   String get dark => 'Dark';
 
   @override

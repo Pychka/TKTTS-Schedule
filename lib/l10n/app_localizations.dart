@@ -200,6 +200,18 @@ abstract class AppLocalizations {
   /// **'Текущая версия: {version}'**
   String currentVersion(String version);
 
+  /// No description provided for @saveSearchHistory.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сохранять историю поиска'**
+  String get saveSearchHistory;
+
+  /// No description provided for @ux.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удобство использования'**
+  String get ux;
+
   /// No description provided for @dark.
   ///
   /// In ru, this message translates to:

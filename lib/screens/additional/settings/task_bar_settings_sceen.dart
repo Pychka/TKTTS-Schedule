@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tktts_schedule/combo_box_item.dart';
 import 'package:tktts_schedule/screens/additional/combo_box.dart';
-import 'package:tktts_schedule/screens/additional/wheel_picker_v2.dart';
 import 'package:tktts_schedule/session_info.dart';
 import 'package:tktts_schedule/theme_context_ext.dart';
 

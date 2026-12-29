@@ -81,6 +81,7 @@ class AppThemes {
     style: ElevatedButton.styleFrom(
       backgroundColor: backgroundColor,
       foregroundColor: foregroundColor,
+      iconColor: foregroundColor,
       padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 10),
       elevation: 3,
       shadowColor: Colors.black.withValues(alpha: 0.5),

@@ -178,6 +178,7 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                               itemCount: objectsToShow.length,
                               itemBuilder: (context, index) {
                                 final group = objectsToShow[index];
+                                final type = group.getModelType();
                                 return ListTile(
                                   dense: true,
                                   splashColor: const Color(0x663FA2FF),
@@ -202,20 +203,30 @@ class _ExpandedSearchOverlayState extends State<ExpandedSearchOverlay> {
                                       )
                                   ),
                                   contentPadding: EdgeInsetsDirectional.only(start: 16.0, end: 5),
-                                  trailing: IconButton(
-                                    iconSize: scaler.scale(20),
-                                    onPressed: () async {
-                                      await SessionInfo.instance.userInfo.addFavorite(group);
-                                      if (mounted) {
-                                        setState(() {});
-                                      }
-                                    },
-                                    tooltip: l10n.addToFavorite,
-                                    icon: _getFavoriteIcon(group, colors),
-                                    style: theme.iconButtonTheme.style?.copyWith(
-                                      backgroundColor: const WidgetStatePropertyAll<Color>(Color(0x00FFFFFF)),
-                                      overlayColor: const WidgetStatePropertyAll<Color>(Color(0x00FFFFFF)),
-                                    ),
+                                  trailing: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if(SessionInfo.instance.appSettings.navItems?.any((x) => x.obj != null && x.obj!.id == group.id && x.obj!.type == type) == true)
+                                        Icon(
+                                          Symbols.keep_rounded,
+                                          color: colors.onPrimary,
+                                        ),
+                                      IconButton(
+                                        iconSize: scaler.scale(20),
+                                        onPressed: () async {
+                                          await SessionInfo.instance.userInfo.addFavorite(group);
+                                          if (mounted) {
+                                            setState(() {});
+                                          }
+                                        },
+                                        tooltip: l10n.addToFavorite,
+                                        icon: _getFavoriteIcon(group, colors),
+                                        style: theme.iconButtonTheme.style?.copyWith(
+                                          backgroundColor: const WidgetStatePropertyAll<Color>(Color(0x00FFFFFF)),
+                                          overlayColor: const WidgetStatePropertyAll<Color>(Color(0x00FFFFFF)),
+                                        ),
+                                      ),
+                                    ]
                                   ),
                                   onTap: () async {
                                     _close();
